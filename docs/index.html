@@ -162,24 +162,30 @@
   <!-- ۱. موتور چند-هوش مصنوعی -->
   <section class="page" id="engine" style="background-image:linear-gradient(180deg,rgba(2,6,23,.66),rgba(2,6,23,.9)),url('img/bg2.jpg')">
     <div class="glass">
-      <h2><span class="dot"></span>موتور هوش مصنوعی — اتصال هر سرویسی</h2>
-      <label class="block" for="provider">ارائه‌دهنده</label>
-      <select id="provider"></select>
-      <div id="customwrap" style="display:none">
-        <label class="block" for="baseurl">آدرس پایه API <small>(سازگار با OpenAI)</small></label>
-        <input id="baseurl" type="text" dir="ltr" placeholder="https://example.com/v1">
-      </div>
-      <label class="block" for="apikey">کلید API <small>(فقط در مرورگر خودِ شما ذخیره می‌شود)</small></label>
-      <input id="apikey" type="password" autocomplete="off" placeholder="کلید سرویس انتخابی…">
-      <label class="block" for="model">مدل <small>(لیست واقعی مدل‌های کلید شما)</small></label>
-      <select id="model"></select>
-      <p class="hint" id="modelhint"></p>
+      <h2><span class="dot"></span>کلید هوش مصنوعی — فقط یک‌جا</h2>
+      <label class="block" for="apikey">کلید API را اینجا بگذار <small>(هر سرویسی باشد، خودش می‌شناسد)</small></label>
+      <input id="apikey" type="password" autocomplete="off" placeholder="کلید را همین‌جا وارد کن…">
       <div class="row">
-        <button class="btn small ghost" id="testbtn">تست واقعی اتصال</button>
+        <button class="btn" id="quickconnect">🔌 وصل شو</button>
         <button class="btn small ghost" id="forgetbtn">فراموشی کلید</button>
       </div>
       <div id="engstatus"></div>
-      <div class="note">شفاف‌سازی: کلیدها در مرورگر شما (localStorage) ذخیره می‌شوند و به هیچ سروری فرستاده نمی‌شوند؛ نگه‌داری سمت سرور فقط در نسخه Studio (پوشه apps) امکان‌پذیر است. بعضی سرویس‌ها بسته به منطقه ممکن است فیلترشکن بخواهند.</div>
+      <p class="hint" id="modelhint"></p>
+      <details style="margin-top:1rem">
+        <summary style="cursor:pointer;color:#67e8f9;font-size:.85rem">تنظیمات پیشرفته (انتخاب دستی سرویس و مدل)</summary>
+        <label class="block" for="provider">ارائه‌دهنده</label>
+        <select id="provider"></select>
+        <div id="customwrap" style="display:none">
+          <label class="block" for="baseurl">آدرس پایه API <small>(سازگار با OpenAI)</small></label>
+          <input id="baseurl" type="text" dir="ltr" placeholder="https://example.com/v1">
+        </div>
+        <label class="block" for="model">مدل</label>
+        <select id="model"></select>
+        <div class="row">
+          <button class="btn small ghost" id="testbtn">تست اتصال</button>
+        </div>
+      </details>
+      <div class="note">شفاف‌سازی: کلیدها در مرورگر شما (localStorage) ذخیره می‌شوند و به هیچ سروری فرستاده نمی‌شوند. بعضی سرویس‌ها بسته به منطقه ممکن است فیلترشکن بخواهند.</div>
     </div>
   </section>
 
@@ -513,6 +519,60 @@ el("forgetbtn").addEventListener("click", function () {
   engineStatus("ok", "کلید از مرورگر پاک شد.");
 });
 
+/* ---- تشخیص خودکار سرویس از روی شکل کلید ---- */
+
+var PROBE_ORDER = ["openai", "deepseek", "mistral", "openrouter", "groq", "gemini", "anthropic"];
+var PREFIX_MAP = [
+  ["anthropic", /^sk-ant-/],
+  ["groq", /^gsk_/],
+  ["openrouter", /^sk-or-/],
+  ["gemini", /^AIza/],
+  ["mistral", /^[A-Za-z0-9]{32}$/]
+];
+
+function candidatesFor(key) {
+  var head = [];
+  for (var i = 0; i < PREFIX_MAP.length; i++) {
+    if (PREFIX_MAP[i][1].test(key)) head.push(PREFIX_MAP[i][0]);
+  }
+  var tail = PROBE_ORDER.filter(function (p) { return head.indexOf(p) === -1; });
+  return head.concat(tail);
+}
+
+function setProvider(id) {
+  providerId = id;
+  el("provider").value = id;
+  el("customwrap").style.display = id === "custom" ? "block" : "none";
+  selectedModel = null;
+  availableModels = PROVIDERS[id].fallback.slice();
+  renderModelMenu();
+}
+
+function autoConnect() {
+  var key = el("apikey").value.trim();
+  if (!key) { engineStatus("alert", "اول کلید را وارد کن."); return; }
+  var list = candidatesFor(key);
+  var attempt = function (i) {
+    if (i >= list.length) {
+      engineStatus("alert", "هیچ سرویسی این کلید را نشناخت. کلید را چک کن؛ یا از «تنظیمات پیشرفته» سرویس را دستی انتخاب کن.");
+      return;
+    }
+    var id = list[i];
+    setProvider(id);
+    engineStatus("note", "در حال شناختن کلید… (" + PROVIDERS[id].label + ")");
+    loadModels(key).then(function (ok) {
+      if (!ok) { attempt(i + 1); return; }
+      selectedModel = el("model").value || availableModels[0] || null;
+      if (selectedModel) el("model").value = selectedModel;
+      saveState();
+      engineStatus("ok", "✅ وصل شد به " + PROVIDERS[providerId].label + " — مدل خودکار: " + (selectedModel || "—") + " — حالا برو «ساخت سایت».");
+    });
+  };
+  attempt(0);
+}
+
+el("quickconnect").addEventListener("click", autoConnect);
+
 /* ================= ساخت سایت ================= */
 
 var STYLES = ["مینیمال و تمیز", "شیشه‌ای (گلس‌مورفیسم)", "نئون روی زمینه تیره", "رنگارنگ و پرانرژی", "کلاسیک و رسمی"];
@@ -584,8 +644,8 @@ function validateSite(payload) {
 
 function runGeneration(userPrompt, boxId, onDone) {
   var key = el("apikey").value.trim();
-  if (!key && providerId !== "custom") { setError(boxId, "اول کلید API ارائه‌دهنده را وارد کنید (بخش موتور هوش مصنوعی)."); return; }
-  if (!selectedModel) { setError(boxId, "اول مدل را انتخاب کنید (تست اتصال را بزنید تا مدل‌ها لود شوند)."); return; }
+  if (!key && providerId !== "custom") { setError(boxId, "اول کلید API را در صفحه «🤖 AI» بگذار و «🔌 وصل شو» را بزن."); return; }
+  if (!selectedModel) { setError(boxId, "اول «🔌 وصل شو» را بزن تا مدل خودکار انتخاب شود."); return; }
   saveState();
   setError(boxId, null);
   var start = availableModels.indexOf(selectedModel);
@@ -771,7 +831,7 @@ el("chatsend").addEventListener("click", function () {
   if (!instruction) return;
   if (!current) { addChat("bot", "اول یک سایت بسازید یا از پروژه‌ها باز کنید.", false); return; }
   var key = el("apikey").value.trim();
-  if (!key && providerId !== "custom") { addChat("bot", "اول کلید API را وارد کنید.", false); return; }
+  if (!key && providerId !== "custom") { addChat("bot", "اول در صفحه «🤖 AI» کلید را بگذار و «🔌 وصل شو» را بزن.", false); return; }
   addChat("user", instruction, false);
   el("chattext").value = "";
   var editing = "EDIT this existing site. Apply ONLY this instruction, keep everything else unchanged:\n\n" + instruction +
