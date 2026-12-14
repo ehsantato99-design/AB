@@ -308,7 +308,9 @@
 /* ================= موتور چند-هوش مصنوعی ================= */
 
 var PROVIDERS = {
-  mistral: { label: "Mistral (رایگان)", base: "https://api.mistral.ai/v1", kind: "openai",
+  pollinations: { label: "رایگان بدون کلید (پیش‌فرض)", base: "https://text.pollinations.ai", kind: "pollinations",
+    fallback: ["openai", "openai-fast", "mistral", "llama", "deepseek"] },
+  mistral: { label: "Mistral", base: "https://api.mistral.ai/v1", kind: "openai",
     fallback: ["mistral-large-latest", "mistral-medium-latest", "mistral-small-latest", "open-mistral-nemo"] },
   openrouter: { label: "OpenRouter (مدل‌های رایگان دارد)", base: "https://openrouter.ai/api/v1", kind: "openai",
     fallback: ["meta-llama/llama-3.3-70b-instruct:free", "deepseek/deepseek-chat-v3-0324:free", "google/gemma-3-27b-it:free"] },
@@ -325,7 +327,7 @@ var PROVIDERS = {
   custom: { label: "سرویس دلخواه (سازگار با OpenAI)", base: "", kind: "openai", fallback: [] }
 };
 
-var providerId = "mistral";
+var providerId = "pollinations";
 var availableModels = [];
 var selectedModel = null;
 var current = null;          // {title, files}
@@ -351,6 +353,7 @@ function rank(id) {
 function authHeaders(key, id) {
   var pid = id || providerId;
   var p = PROVIDERS[pid];
+  if (p.kind === "pollinations") return { "Content-Type": "application/json", "Accept": "application/json" };
   if (p.kind === "gemini") return { "Content-Type": "application/json", "Accept": "application/json" };
   if (p.kind === "anthropic") return {
     "Content-Type": "application/json", "Accept": "application/json",
@@ -370,6 +373,21 @@ function modelsUrl(key, id) {
 
 function chatRequest(key, model, system, user, jsonMode) {
   var p = PROVIDERS[providerId];
+  if (p.kind === "pollinations") {
+    var pollBody = { model: model, referrer: "ehsaan-studio", private: true, messages: [
+      { role: "system", content: system }, { role: "user", content: user }
+    ] };
+    return fetch("https://text.pollinations.ai/openai", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pollBody)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) throw { status: res.status, message: (data && data.error && (data.error.message || String(data.error))) || "" };
+        var text = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+        if (typeof text !== "string" || !text.trim()) throw { status: 502, message: "پاسخ خالی از مدل" };
+        return text;
+      });
+    });
+  }
   if (p.kind === "gemini") {
     var body = {
       contents: [{ role: "user", parts: [{ text: user }] }],
@@ -423,7 +441,10 @@ function loadModels(key) {
     .then(function (res) { return res.ok ? res.json() : null; })
     .then(function (body) {
       var ids = [];
-      if (body && Array.isArray(body.data)) {
+      if (Array.isArray(body)) {
+        ids = body.map(function (m) { return (m && (m.name || m.id || m.model)) || ""; })
+          .filter(function (id) { return id && !NON_CHAT.test(id); });
+      } else if (body && Array.isArray(body.data)) {
         ids = body.data.map(function (m) { return (m && (m.id || (m.name || "").replace(/^models\//, ""))) || ""; })
           .filter(function (id) { return id && !NON_CHAT.test(id); });
       }
@@ -466,7 +487,7 @@ function engineStatus(kind, text) {
 
 function testConnection() {
   var key = el("apikey").value.trim();
-  if (!key && providerId !== "custom") { engineStatus("alert", "اول کلید API را وارد کنید."); return; }
+  if (!key && providerId !== "custom" && providerId !== "pollinations") { engineStatus("alert", "اول کلید API را وارد کنید."); return; }
   engineStatus("note", "در حال تست واقعی اتصال…");
   loadModels(key).then(function (ok) {
     if (ok) engineStatus("ok", "✅ اتصال برقرار است — " + fa(availableModels.length) + " مدل پاسخ داد.");
@@ -485,8 +506,8 @@ function saveState() {
 
 function restoreState() {
   try {
-    providerId = localStorage.getItem("es.provider") || "mistral";
-    if (!PROVIDERS[providerId]) providerId = "mistral";
+    providerId = localStorage.getItem("es.provider") || "pollinations";
+    if (!PROVIDERS[providerId]) providerId = "pollinations";
     el("provider").value = providerId;
     var key = localStorage.getItem("es.key." + providerId) || "";
     el("apikey").value = key;
@@ -568,7 +589,17 @@ function setProvider(id) {
 function autoConnect() {
   var key = el("apikey").value.trim().replace(/\s+/g, "");
   if (key) el("apikey").value = key;
-  if (!key) { engineStatus("alert", "اول کلید را وارد کن."); return; }
+  if (!key) {
+    setProvider("pollinations");
+    engineStatus("note", "در حال وصل شدن به موتور رایگان…");
+    loadModels("").then(function () {
+      selectedModel = el("model").value || availableModels[0] || null;
+      if (selectedModel) el("model").value = selectedModel;
+      saveState();
+      engineStatus("ok", "✅ موتور رایگان وصل است — بدون کلید کار می‌کند. مدل خودکار: " + (selectedModel || "—"));
+    });
+    return;
+  }
   var list = candidatesFor(key);
   engineStatus("note", "در حال شناختن کلید — همه سرویس‌ها همزمان تست می‌شوند…");
   Promise.all(list.map(function (id) {
@@ -577,8 +608,14 @@ function autoConnect() {
     var best = null;
     results.forEach(function (r) { if (r.n > 0 && (!best || r.n > best.n)) best = r; });
     if (!best) {
-      engineStatus("alert", "هیچ سرویسی این کلید را نشناخت. کلید را چک کن؛ یا از «تنظیمات پیشرفته» سرویس را دستی انتخاب کن.");
-      return;
+      setProvider("pollinations");
+      engineStatus("note", "این کلید هیچ سرویس معروفی را نشناخت — با موتور رایگان بدون کلید ادامه می‌دهیم…");
+      return loadModels("").then(function () {
+        selectedModel = el("model").value || availableModels[0] || null;
+        if (selectedModel) el("model").value = selectedModel;
+        saveState();
+        engineStatus("ok", "✅ موتور رایگان وصل است (کلید شما شناسایی نشد). مدل خودکار: " + (selectedModel || "—"));
+      });
     }
     setProvider(best.id);
     return loadModels(key).then(function () {
@@ -676,7 +713,7 @@ function validateSite(payload) {
 
 function runGeneration(userPrompt, boxId, onDone) {
   var key = el("apikey").value.trim();
-  if (!key && providerId !== "custom") { setError(boxId, "اول کلید API را در صفحه «🤖 AI» بگذار و «🔌 وصل شو» را بزن."); return; }
+  if (!key && providerId !== "custom" && providerId !== "pollinations") { setError(boxId, "اول در صفحه «🤖 AI» دکمه «🔌 وصل شو» را بزن."); return; }
   if (!selectedModel) { setError(boxId, "اول «🔌 وصل شو» را بزن تا مدل خودکار انتخاب شود."); return; }
   saveState();
   setError(boxId, null);
@@ -864,7 +901,7 @@ el("chatsend").addEventListener("click", function () {
   if (!instruction) return;
   if (!current) { addChat("bot", "اول یک سایت بسازید یا از پروژه‌ها باز کنید.", false); return; }
   var key = el("apikey").value.trim();
-  if (!key && providerId !== "custom") { addChat("bot", "اول در صفحه «🤖 AI» کلید را بگذار و «🔌 وصل شو» را بزن.", false); return; }
+  if (!key && providerId !== "custom" && providerId !== "pollinations") { addChat("bot", "اول در صفحه «🤖 AI» دکمه «🔌 وصل شو» را بزن.", false); return; }
   addChat("user", instruction, false);
   el("chattext").value = "";
   var editing = "EDIT this existing site. Apply ONLY this instruction, keep everything else unchanged:\n\n" + instruction +
@@ -1045,7 +1082,7 @@ function aiSend() {
   var text = el("aichattext").value.trim();
   if (!text) return;
   var key = el("apikey").value.trim();
-  if (!key && providerId !== "custom") { addAiChat("bot", "اول در صفحه «🤖 AI» کلید را بگذار و «🔌 وصل شو» را بزن.", false); return; }
+  if (!key && providerId !== "custom" && providerId !== "pollinations") { addAiChat("bot", "اول در صفحه «🤖 AI» دکمه «🔌 وصل شو» را بزن.", false); return; }
   if (!selectedModel) { addAiChat("bot", "اول «🔌 وصل شو» را بزن تا مدل انتخاب شود.", false); return; }
   addAiChat("user", text, false);
   el("aichattext").value = "";
