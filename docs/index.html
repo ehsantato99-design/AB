@@ -43,6 +43,24 @@
   .ticks { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1rem; margin-top: .9rem; font-size: .82rem; color: #a5f3fc; }
   .glass { border: 1px solid rgba(255,255,255,.1); border-radius: 1.4rem; background: rgba(15,23,42,.65); backdrop-filter: blur(16px); padding: 1.2rem; }
   section { margin-top: 1.4rem; scroll-margin-top: 4.5rem; }
+  .page {
+    display: none; min-height: calc(100dvh - 6.5rem); margin-top: .9rem;
+    border-radius: 1.4rem; border: 1px solid rgba(255,255,255,.12);
+    background-size: cover; background-position: center; background-repeat: no-repeat;
+    padding: 1.1rem .9rem 1.3rem; overflow: hidden;
+  }
+  .page.active { display: block; animation: pagein .35s ease; }
+  @keyframes pagein { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .page .glass { background: rgba(2,6,23,.72); }
+  .launch { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.6rem, 1fr)); gap: .7rem; margin-top: 1.2rem; }
+  .launch a {
+    display: grid; gap: .3rem; place-items: center; text-align: center; text-decoration: none;
+    padding: 1rem .5rem; border-radius: 1rem; border: 1px solid rgba(255,255,255,.14);
+    background: rgba(2,6,23,.6); backdrop-filter: blur(10px); color: #e2e8f0; font-weight: 700; font-size: .78rem;
+    transition: transform .2s, border-color .2s;
+  }
+  .launch a span { font-size: 1.5rem; }
+  .launch a:hover { transform: translateY(-2px); border-color: rgba(34,211,238,.55); }
   h2 { font-size: 1.15rem; margin-bottom: .7rem; display: flex; align-items: center; gap: .5rem; }
   h2 .dot { width: .55rem; height: .55rem; border-radius: 50%; background: linear-gradient(135deg,#22d3ee,#d946ef); }
   label.block { display: block; font-weight: 700; margin: .8rem 0 .45rem; font-size: .92rem; }
@@ -103,7 +121,7 @@
   }
   .navbar a { display: grid; place-items: center; gap: .1rem; text-decoration: none; color: #94a3b8; font-size: .62rem; padding: .25rem .7rem; border-radius: .7rem; }
   .navbar a span.ico { font-size: 1.05rem; }
-  .navbar a:hover { color: #fff; }
+  .navbar a:hover, .navbar a.on { color: #fff; background: rgba(255,255,255,.12); }
   .imgtool-result { margin-top: .8rem; }
   .imgtool-result img { max-width: 100%; border-radius: 1rem; border: 1px solid rgba(255,255,255,.15); }
   @media (prefers-reduced-motion: reduce) { .blob, h1 { animation: none; } }
@@ -119,123 +137,148 @@
 </div>
 
 <main>
-  <header class="hero" id="home">
-    <p class="eyebrow">کارخانه ساخت سایت با هوش مصنوعی</p>
-    <h1>فقط بگو چه سایتی می‌خوای!</h1>
-    <p class="lead">ما با هوش مصنوعی برات می‌سازیم… با کد واقعی HTML، CSS و JavaScript</p>
-    <div class="ticks">
-      <span>✅ چند مدل هوش مصنوعی</span>
-      <span>✅ طراحی کامل و حرفه‌ای</span>
-      <span>✅ تحویل با کد واقعی</span>
+  <!-- صفحه خانه -->
+  <section class="page active" id="home" style="background-image:linear-gradient(180deg,rgba(2,6,23,.6),rgba(2,6,23,.88)),url('img/bg1.jpg')">
+    <header class="hero">
+      <p class="eyebrow">کارخانه ساخت سایت با هوش مصنوعی</p>
+      <h1>فقط بگو چه سایتی می‌خوای!</h1>
+      <p class="lead">ما با هوش مصنوعی برات می‌سازیم… با کد واقعی HTML، CSS و JavaScript</p>
+      <div class="ticks">
+        <span>✅ چند مدل هوش مصنوعی</span>
+        <span>✅ طراحی کامل و حرفه‌ای</span>
+        <span>✅ تحویل با کد واقعی</span>
+      </div>
+    </header>
+    <div class="launch">
+      <a href="#engine"><span>🤖</span>موتور AI</a>
+      <a href="#build"><span>🏗️</span>ساخت سایت</a>
+      <a href="#imagetool"><span>🖼️</span>متن به تصویر</a>
+      <a href="#projects"><span>📁</span>پروژه‌های من</a>
+      <a href="#publish"><span>🚀</span>انتشار سایت</a>
+      <a href="#about"><span>📞</span>درباره ما</a>
     </div>
-  </header>
+  </section>
 
   <!-- ۱. موتور چند-هوش مصنوعی -->
-  <section class="glass" id="engine">
-    <h2><span class="dot"></span>موتور هوش مصنوعی — اتصال هر سرویسی</h2>
-    <label class="block" for="provider">ارائه‌دهنده</label>
-    <select id="provider"></select>
-    <div id="customwrap" style="display:none">
-      <label class="block" for="baseurl">آدرس پایه API <small>(سازگار با OpenAI)</small></label>
-      <input id="baseurl" type="text" dir="ltr" placeholder="https://example.com/v1">
+  <section class="page" id="engine" style="background-image:linear-gradient(180deg,rgba(2,6,23,.66),rgba(2,6,23,.9)),url('img/bg2.jpg')">
+    <div class="glass">
+      <h2><span class="dot"></span>موتور هوش مصنوعی — اتصال هر سرویسی</h2>
+      <label class="block" for="provider">ارائه‌دهنده</label>
+      <select id="provider"></select>
+      <div id="customwrap" style="display:none">
+        <label class="block" for="baseurl">آدرس پایه API <small>(سازگار با OpenAI)</small></label>
+        <input id="baseurl" type="text" dir="ltr" placeholder="https://example.com/v1">
+      </div>
+      <label class="block" for="apikey">کلید API <small>(فقط در مرورگر خودِ شما ذخیره می‌شود)</small></label>
+      <input id="apikey" type="password" autocomplete="off" placeholder="کلید سرویس انتخابی…">
+      <label class="block" for="model">مدل <small>(لیست واقعی مدل‌های کلید شما)</small></label>
+      <select id="model"></select>
+      <p class="hint" id="modelhint"></p>
+      <div class="row">
+        <button class="btn small ghost" id="testbtn">تست واقعی اتصال</button>
+        <button class="btn small ghost" id="forgetbtn">فراموشی کلید</button>
+      </div>
+      <div id="engstatus"></div>
+      <div class="note">شفاف‌سازی: کلیدها در مرورگر شما (localStorage) ذخیره می‌شوند و به هیچ سروری فرستاده نمی‌شوند؛ نگه‌داری سمت سرور فقط در نسخه Studio (پوشه apps) امکان‌پذیر است. بعضی سرویس‌ها بسته به منطقه ممکن است فیلترشکن بخواهند.</div>
     </div>
-    <label class="block" for="apikey">کلید API <small>(فقط در مرورگر خودِ شما ذخیره می‌شود)</small></label>
-    <input id="apikey" type="password" autocomplete="off" placeholder="کلید سرویس انتخابی…">
-    <label class="block" for="model">مدل <small>(لیست واقعی مدل‌های کلید شما)</small></label>
-    <select id="model"></select>
-    <p class="hint" id="modelhint"></p>
-    <div class="row">
-      <button class="btn small ghost" id="testbtn">تست واقعی اتصال</button>
-      <button class="btn small ghost" id="forgetbtn">فراموشی کلید</button>
-    </div>
-    <div id="engstatus"></div>
-    <div class="note">شفاف‌سازی: کلیدها در مرورگر شما (localStorage) ذخیره می‌شوند و به هیچ سروری فرستاده نمی‌شوند؛ نگه‌داری سمت سرور فقط در نسخه Studio (پوشه apps) امکان‌پذیر است. بعضی سرویس‌ها بسته به منطقه ممکن است فیلترشکن بخواهند.</div>
   </section>
 
   <!-- ۲. ساخت سایت با یک دستور -->
-  <section class="glass" id="build">
-    <h2><span class="dot"></span>ساخت سایت با یک دستور</h2>
-    <label class="block" for="prompt">چه سایتی می‌خواهید؟</label>
-    <textarea id="prompt" rows="4" maxlength="4000" placeholder="مثلاً: فروشگاه گیاه آپارتمانی با سبد خرید، صفحه محصولات، درباره ما و تماس…"></textarea>
-    <label class="block">سبک ظاهری</label>
-    <div class="chips" id="styles"></div>
-    <div class="row">
-      <button class="btn" id="go">🚀 ساخت سایت</button>
+  <section class="page" id="build" style="background-image:linear-gradient(180deg,rgba(2,6,23,.66),rgba(2,6,23,.9)),url('img/bg3.jpg')">
+    <div class="glass">
+      <h2><span class="dot"></span>ساخت سایت با یک دستور</h2>
+      <label class="block" for="prompt">چه سایتی می‌خواهید؟</label>
+      <textarea id="prompt" rows="4" maxlength="4000" placeholder="مثلاً: فروشگاه گیاه آپارتمانی با سبد خرید، صفحه محصولات، درباره ما و تماس…"></textarea>
+      <label class="block">سبک ظاهری</label>
+      <div class="chips" id="styles"></div>
+      <div class="row">
+        <button class="btn" id="go">🚀 ساخت سایت</button>
+      </div>
+      <div id="buildmsg"></div>
     </div>
-    <div id="buildmsg"></div>
   </section>
 
   <!-- نتیجه + ویرایشگر هوشمند + تست خودکار -->
-  <section class="glass" id="resultsec" style="display:none">
-    <div class="card-head">
-      <div class="tabs" id="tabs"></div>
-      <strong id="title"></strong>
-    </div>
-    <div id="view"></div>
-    <div id="testreport"></div>
+  <section class="page" id="resultsec" style="background-image:linear-gradient(180deg,rgba(2,6,23,.66),rgba(2,6,23,.9)),url('img/bg4.jpg')">
+    <div class="glass">
+      <div class="card-head">
+        <div class="tabs" id="tabs"></div>
+        <strong id="title"></strong>
+      </div>
+      <div id="view"></div>
+      <div id="testreport"></div>
 
-    <h2 style="margin-top:1.2rem"><span class="dot"></span>ویرایشگر هوشمند — با دستور فارسی</h2>
-    <div class="chat" id="chat"></div>
-    <div class="chat-input">
-      <input id="chattext" type="text" placeholder="مثلاً: رنگ سایت را مشکی کن — سبد خرید اضافه کن — صفحه ورود بساز">
-      <button class="btn small" id="chatsend">اعمال تغییر</button>
-    </div>
-    <div class="row" style="margin-top:.8rem">
-      <button class="btn small ghost" id="undobtn" disabled>↩️ بازگشت به نسخه قبل</button>
-      <a class="btn small" id="zip" style="display:none;text-decoration:none" download="site.zip">⬇️ دانلود ZIP</a>
+      <h2 style="margin-top:1.2rem"><span class="dot"></span>ویرایشگر هوشمند — با دستور فارسی</h2>
+      <div class="chat" id="chat"></div>
+      <div class="chat-input">
+        <input id="chattext" type="text" placeholder="مثلاً: رنگ سایت را مشکی کن — سبد خرید اضافه کن — صفحه ورود بساز">
+        <button class="btn small" id="chatsend">اعمال تغییر</button>
+      </div>
+      <div class="row" style="margin-top:.8rem">
+        <button class="btn small ghost" id="undobtn" disabled>↩️ بازگشت به نسخه قبل</button>
+        <a class="btn small" id="zip" style="display:none;text-decoration:none" download="site.zip">⬇️ دانلود ZIP</a>
+      </div>
     </div>
   </section>
 
   <!-- متن به تصویر -->
-  <section class="glass" id="imagetool">
-    <h2><span class="dot"></span>متن به تصویر (رایگان، بدون کلید)</h2>
-    <div class="chat-input">
-      <input id="imgprompt" type="text" placeholder="توضیح تصویر، مثلاً: فروشگاه مدرن گیاهان با نور طبیعی">
-      <button class="btn small" id="imggo">تصویر بساز</button>
+  <section class="page" id="imagetool" style="background-image:linear-gradient(180deg,rgba(2,6,23,.66),rgba(2,6,23,.9)),url('img/bg5.jpg')">
+    <div class="glass">
+      <h2><span class="dot"></span>متن به تصویر (رایگان، بدون کلید)</h2>
+      <div class="chat-input">
+        <input id="imgprompt" type="text" placeholder="توضیح تصویر، مثلاً: فروشگاه مدرن گیاهان با نور طبیعی">
+        <button class="btn small" id="imggo">تصویر بساز</button>
+      </div>
+      <div class="imgtool-result" id="imgresult"></div>
+      <div class="note">تولید موزیک و ویدیو به سرویس‌های پولی نیاز دارد و در نسخه رایگان واقعاً موجود نیست؛ به‌جایش تصویر واقعی و رایگان همین‌جا ساخته می‌شود.</div>
     </div>
-    <div class="imgtool-result" id="imgresult"></div>
-    <div class="note">تولید موزیک و ویدیو به سرویس‌های پولی نیاز دارد و در نسخه رایگان واقعاً موجود نیست؛ به‌جایش تصویر واقعی و رایگان همین‌جا ساخته می‌شود.</div>
   </section>
 
   <!-- ۶. مدیریت پروژه‌ها -->
-  <section id="projects">
-    <h2><span class="dot"></span>سایت‌های من (پروژه‌ها)</h2>
-    <div class="history" id="history"></div>
-    <p class="hint" id="nohist" style="display:none">هنوز پروژه‌ای نساخته‌اید.</p>
-  </section>
-
-  <!-- ۵. انتشار سایت -->
-  <section class="glass" id="publish">
-    <h2><span class="dot"></span>انتشار سایت</h2>
-    <ul class="ticks-list">
-      <li>دانلود ZIP و آپلود در هر هاستی (GitHub Pages، Netlify، هاست شخصی…)</li>
-      <li>اتصال دامنه: در همان سرویس میزبانی، دامنه‌تان را به پوشه فایل‌ها وصل کنید</li>
-      <li>سایت‌های تولیدی کاملاً استاتیک‌اند؛ روی هر هاستی بدون دیتابیس اجرا می‌شوند</li>
-    </ul>
-    <div class="note">اتصال واقعی دامنه و هاست به خرید هاست/دامنه نیاز دارد و از داخل این صفحه انجام نمی‌شود؛ خروجی ZIP آماده آپلود است.</div>
-  </section>
-
-  <!-- درباره ما -->
-  <section class="glass" id="about">
-    <h2><span class="dot"></span>درباره ما — EHSAAN STUDIO</h2>
-    <p style="font-size:.9rem;color:#94a3b8">سفارش طراحی سایت، قالب و پروژه‌های اختصاصی: با ما در تماس باشید — پاسخ‌گویی سریع.</p>
-    <div class="contact-grid">
-      <a href="tel:09208182287">📞 ۰۹۲۰۸۱۸۲۲۸۷</a>
-      <a href="https://wa.me/989208182287" target="_blank" rel="noopener">واتساپ 💬</a>
-      <a href="https://instagram.com/tatoo.tehraan" target="_blank" rel="noopener">اینستاگرام 📸</a>
-      <a href="https://rubika.ir/" target="_blank" rel="noopener">روبیکا / تلگرام: ۰۹۲۰۸۱۸۲۲۸۷</a>
+  <section class="page" id="projects" style="background-image:linear-gradient(180deg,rgba(2,6,23,.66),rgba(2,6,23,.9)),url('img/bg6.jpg')">
+    <div class="glass">
+      <h2><span class="dot"></span>سایت‌های من (پروژه‌ها)</h2>
+      <div class="history" id="history"></div>
+      <p class="hint" id="nohist" style="display:none">هنوز پروژه‌ای نساخته‌اید.</p>
     </div>
   </section>
 
-  <footer class="site">EHSAAN STUDIO — همه قابلیت‌های این صفحه واقعی و متصل‌اند؛ محدودیت‌ها شفاف اعلام می‌شوند.</footer>
+  <!-- ۵. انتشار سایت -->
+  <section class="page" id="publish" style="background-image:linear-gradient(180deg,rgba(2,6,23,.66),rgba(2,6,23,.9)),url('img/bg7.jpg')">
+    <div class="glass">
+      <h2><span class="dot"></span>انتشار سایت</h2>
+      <ul class="ticks-list">
+        <li>دانلود ZIP و آپلود در هر هاستی (GitHub Pages، Netlify، هاست شخصی…)</li>
+        <li>اتصال دامنه: در همان سرویس میزبانی، دامنه‌تان را به پوشه فایل‌ها وصل کنید</li>
+        <li>سایت‌های تولیدی کاملاً استاتیک‌اند؛ روی هر هاستی بدون دیتابیس اجرا می‌شوند</li>
+      </ul>
+      <div class="note">اتصال واقعی دامنه و هاست به خرید هاست/دامنه نیاز دارد و از داخل این صفحه انجام نمی‌شود؛ خروجی ZIP آماده آپلود است.</div>
+    </div>
+  </section>
+
+  <!-- درباره ما -->
+  <section class="page" id="about" style="background-image:linear-gradient(180deg,rgba(2,6,23,.66),rgba(2,6,23,.9)),url('img/bg8.jpg')">
+    <div class="glass">
+      <h2><span class="dot"></span>درباره ما — EHSAAN STUDIO</h2>
+      <p style="font-size:.9rem;color:#94a3b8">سفارش طراحی سایت، قالب و پروژه‌های اختصاصی: با ما در تماس باشید — پاسخ‌گویی سریع.</p>
+      <div class="contact-grid">
+        <a href="tel:09208182287">📞 ۰۹۲۰۸۱۸۲۲۸۷</a>
+        <a href="https://wa.me/989208182287" target="_blank" rel="noopener">واتساپ 💬</a>
+        <a href="https://instagram.com/tatoo.tehraan" target="_blank" rel="noopener">اینستاگرام 📸</a>
+        <a href="https://rubika.ir/" target="_blank" rel="noopener">روبیکا / تلگرام: ۰۹۲۰۸۱۸۲۲۸۷</a>
+      </div>
+    </div>
+    <footer class="site">EHSAAN STUDIO — همه قابلیت‌های این صفحه واقعی و متصل‌اند؛ محدودیت‌ها شفاف اعلام می‌شوند.</footer>
+  </section>
 </main>
 
 <nav class="navbar">
-  <a href="#home"><span class="ico">🏠</span>خانه</a>
-  <a href="#engine"><span class="ico">🤖</span>AI</a>
-  <a href="#projects"><span class="ico">📁</span>پروژه‌ها</a>
-  <a href="#publish"><span class="ico">🚀</span>انتشار</a>
-  <a href="#about"><span class="ico">📞</span>تماس</a>
+  <a href="#home" data-page="home"><span class="ico">🏠</span>خانه</a>
+  <a href="#engine" data-page="engine"><span class="ico">🤖</span>AI</a>
+  <a href="#build" data-page="build"><span class="ico">🏗️</span>ساخت</a>
+  <a href="#imagetool" data-page="imagetool"><span class="ico">🖼️</span>تصویر</a>
+  <a href="#projects" data-page="projects"><span class="ico">📁</span>پروژه‌ها</a>
+  <a href="#about" data-page="about"><span class="ico">📞</span>تماس</a>
 </nav>
 
 <script>
@@ -644,7 +687,6 @@ function fileOf(site, path) {
 function openProject(site) {
   current = site;
   currentTab = "preview";
-  el("resultsec").style.display = "block";
   el("title").textContent = site.title;
   el("chat").innerHTML = "";
   renderTabs();
@@ -652,7 +694,8 @@ function openProject(site) {
   runTests(site);
   refreshZip();
   refreshUndo();
-  el("resultsec").scrollIntoView({ behavior: "smooth" });
+  showPage("resultsec");
+  try { history.replaceState(null, "", "#resultsec"); } catch (e) { /* بی‌اهمیت */ }
 }
 
 function renderTabs() {
@@ -891,11 +934,35 @@ function makeZip(files) {
   return out;
 }
 
+/* ================= روتر صفحه‌ها ================= */
+
+var PAGES = ["home", "engine", "build", "resultsec", "imagetool", "projects", "publish", "about"];
+
+function showPage(id) {
+  if (PAGES.indexOf(id) < 0) id = "home";
+  if (id === "resultsec" && !current) id = "build";
+  PAGES.forEach(function (p) {
+    var s = el(p);
+    if (s) s.classList.toggle("active", p === id);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".navbar a"), function (a) {
+    a.classList.toggle("on", a.getAttribute("data-page") === id);
+  });
+  window.scrollTo(0, 0);
+}
+
+function routeFromHash() {
+  showPage((location.hash || "#home").slice(1));
+}
+
+window.addEventListener("hashchange", routeFromHash);
+
 /* ================= شروع ================= */
 
 renderModelMenu();
 restoreState();
 renderHistory();
+routeFromHash();
 </script>
 </body>
 </html>
