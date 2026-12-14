@@ -99,6 +99,7 @@
   iframe { width: 100%; height: 26rem; border: 0; border-radius: 1rem; background: #fff; }
   pre { direction: ltr; text-align: left; max-height: 26rem; overflow: auto; border-radius: 1rem; background: rgba(2,6,23,.8); padding: 1rem; font-size: .72rem; line-height: 1.6; color: #cbd5e1; white-space: pre; }
   .chat { display: flex; flex-direction: column; gap: .5rem; margin-top: .8rem; }
+  .chat.big { min-height: 15rem; max-height: 55vh; overflow-y: auto; padding: .2rem; }
   .chat .msg { max-width: 90%; border-radius: 1rem; padding: .55rem .85rem; font-size: .84rem; }
   .chat .msg.user { align-self: flex-start; background: linear-gradient(120deg,#0891b2,#7c3aed); color: #fff; }
   .chat .msg.bot { align-self: flex-end; background: rgba(255,255,255,.08); color: #cbd5e1; }
@@ -152,6 +153,7 @@
     <div class="launch">
       <a href="#engine"><span>🤖</span>موتور AI</a>
       <a href="#build"><span>🏗️</span>ساخت سایت</a>
+      <a href="#chatpage"><span>💬</span>چت با AI</a>
       <a href="#imagetool"><span>🖼️</span>متن به تصویر</a>
       <a href="#projects"><span>📁</span>پروژه‌های من</a>
       <a href="#publish"><span>🚀</span>انتشار سایت</a>
@@ -201,6 +203,18 @@
         <button class="btn" id="go">🚀 ساخت سایت</button>
       </div>
       <div id="buildmsg"></div>
+    </div>
+  </section>
+
+  <!-- چت با هوش مصنوعی -->
+  <section class="page" id="chatpage" style="background-image:linear-gradient(180deg,rgba(2,6,23,.66),rgba(2,6,23,.9)),url('img/bg9.jpg')">
+    <div class="glass">
+      <h2><span class="dot"></span>چت با هوش مصنوعی</h2>
+      <div class="chat big" id="aichat"></div>
+      <div class="chat-input">
+        <input id="aichattext" type="text" placeholder="هر چی می‌خوای بپرس یا بگو…">
+        <button class="btn small" id="aichatsend">بفرست</button>
+      </div>
     </div>
   </section>
 
@@ -282,6 +296,7 @@
   <a href="#home" data-page="home"><span class="ico">🏠</span>خانه</a>
   <a href="#engine" data-page="engine"><span class="ico">🤖</span>AI</a>
   <a href="#build" data-page="build"><span class="ico">🏗️</span>ساخت</a>
+  <a href="#chatpage" data-page="chatpage"><span class="ico">💬</span>چت</a>
   <a href="#imagetool" data-page="imagetool"><span class="ico">🖼️</span>تصویر</a>
   <a href="#projects" data-page="projects"><span class="ico">📁</span>پروژه‌ها</a>
   <a href="#about" data-page="about"><span class="ico">📞</span>تماس</a>
@@ -994,9 +1009,56 @@ function makeZip(files) {
   return out;
 }
 
+/* ================= چت با هوش مصنوعی ================= */
+
+var CHAT_SYSTEM = "You are EHSAAN STUDIO's friendly assistant. Reply in the user's language; Persian users get Persian replies. Be concise, warm and helpful. Use short paragraphs or bullet lists.";
+var AI_HISTORY = [];
+
+function addAiChat(who, text, ok) {
+  var box = el("aichat");
+  var div = document.createElement("div");
+  div.className = "msg " + who + (ok ? " ok" : "");
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function aiSend() {
+  var text = el("aichattext").value.trim();
+  if (!text) return;
+  var key = el("apikey").value.trim();
+  if (!key && providerId !== "custom") { addAiChat("bot", "اول در صفحه «🤖 AI» کلید را بگذار و «🔌 وصل شو» را بزن.", false); return; }
+  if (!selectedModel) { addAiChat("bot", "اول «🔌 وصل شو» را بزن تا مدل انتخاب شود.", false); return; }
+  addAiChat("user", text, false);
+  el("aichattext").value = "";
+  var wait = document.createElement("div");
+  wait.className = "msg bot";
+  wait.textContent = "در حال نوشتن…";
+  el("aichat").appendChild(wait);
+  el("aichat").scrollTop = el("aichat").scrollHeight;
+  var transcript = AI_HISTORY.map(function (m) { return (m.role === "user" ? "User" : "Assistant") + ": " + m.content; }).join("\n");
+  var prompt = (transcript ? "Conversation so far:\n" + transcript + "\n\n" : "") + "User: " + text;
+  chatRequest(key, selectedModel, CHAT_SYSTEM, prompt, false).then(function (reply) {
+    wait.remove();
+    var clean = (reply || "").trim();
+    addAiChat("bot", clean || "پاسخ خالی بود؛ دوباره بفرست.", !!clean);
+    if (clean) {
+      AI_HISTORY.push({ role: "user", content: text });
+      AI_HISTORY.push({ role: "assistant", content: clean });
+      if (AI_HISTORY.length > 20) AI_HISTORY = AI_HISTORY.slice(-20);
+    }
+  }).catch(function (err) {
+    wait.remove();
+    addAiChat("bot", "خطا (" + ((err && err.status) || "?") + "): " + ((err && err.message) || "نامشخص"), false);
+  });
+}
+
+el("aichatsend").addEventListener("click", aiSend);
+el("aichattext").addEventListener("keydown", function (e) { if (e.key === "Enter") aiSend(); });
+
 /* ================= روتر صفحه‌ها ================= */
 
-var PAGES = ["home", "engine", "build", "resultsec", "imagetool", "projects", "publish", "about"];
+var PAGES = ["home", "engine", "build", "chatpage", "resultsec", "imagetool", "projects", "publish", "about"];
 
 function showPage(id) {
   if (PAGES.indexOf(id) < 0) id = "home";
@@ -1022,6 +1084,7 @@ window.addEventListener("hashchange", routeFromHash);
 renderModelMenu();
 restoreState();
 renderHistory();
+addAiChat("bot", "سلام احسان! 👋 هر سؤالی داری بپرس — همین‌جا جواب می‌دهم.", false);
 routeFromHash();
 </script>
 </body>
