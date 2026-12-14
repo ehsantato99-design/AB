@@ -187,7 +187,8 @@ var EXAMPLES = [
 ];
 var MESSAGES = ["در حال بررسی درخواست شما…", "در حال طراحی ساختار صفحه…", "در حال نوشتن استایل‌ها…", "در حال افزودن تعامل‌ها…", "در حال نهایی‌سازی خروجی…"];
 var ALLOWED = ["index.html", "style.css", "script.js"];
-var MODEL = "mistral-large-latest";
+/* مدل‌ها به ترتیب کیفیت؛ اگر طرح رایگان یکی را نپذیرفت، خودکار سراغ بعدی می‌رویم. */
+var MODELS = ["mistral-large-latest", "mistral-medium-latest", "mistral-small-latest", "open-mistral-nemo"];
 var MAX_FILE_BYTES = 300000, MAX_TOTAL_BYTES = 600000;
 var KEY_STORE = "builder.mistral_key", HIST_STORE = "builder.history";
 
@@ -460,25 +461,45 @@ function generate() {
   var user = "Build the static site this request describes:\n\n" + prompt;
   if (style) user += "\n\nVisual style to follow: " + style;
 
-  fetch("https://api.mistral.ai/v1/chat/completions", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Accept": "application/json", "Authorization": "Bearer " + key },
-    body: JSON.stringify({
-      model: MODEL,
-      temperature: 0.6,
-      response_format: { type: "json_object" },
-      messages: [
-        { role: "system", content: SYSTEM_PROMPT },
-        { role: "user", content: user }
-      ]
+  var attempt = function (modelIndex) {
+    if (modelIndex >= MODELS.length) {
+      throw new Error("هیچ‌کدام از مدل‌های میسترال در دسترس نبودند. متن خطای سرور: " + lastError);
+    }
+    var model = MODELS[modelIndex];
+    return fetch("https://api.mistral.ai/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json", "Authorization": "Bearer " + key },
+      body: JSON.stringify({
+        model: model,
+        temperature: 0.6,
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          { role: "user", content: user }
+        ]
+      })
     })
-  })
-    .then(function (res) {
-      if (res.status === 401) throw new Error("کلید API نامعتبر است؛ آن را دوباره چک کنید.");
-      if (res.status === 429) throw new Error("محدودیت نرخ سرویس رایگان؛ چند دقیقه بعد دوباره تلاش کنید.");
-      if (!res.ok) throw new Error("سرویس میسترال خطا داد (کد " + res.status + ").");
-      return res.json();
-    })
+      .then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (body) {
+          var serverMessage = body && (body.message || (body.detail && body.detail.message));
+          if (res.status === 401) throw new Error("کلید API نامعتبر است؛ آن را دوباره چک کنید. (" + (serverMessage || "unauthorized") + ")");
+          if (res.status === 429) throw new Error("محدودیت نرخ سرویس رایگان؛ چند دقیقه بعد دوباره تلاش کنید. (" + (serverMessage || "rate limited") + ")");
+          if (!res.ok) {
+            /* مدلِ در دسترس‌نیست (۴۰۳/۴۰۴/۴۲۲): با مدل بعدی امتحان کن؛ بقیه خطاها را نشان بده. */
+            if ((res.status === 403 || res.status === 404 || res.status === 422) && modelIndex + 1 < MODELS.length) {
+              lastError = serverMessage || ("HTTP " + res.status);
+              el("loadingmsg").textContent = "مدل " + model + " در دسترس نبود؛ مدل جایگزین را امتحان می‌کنیم…";
+              return attempt(modelIndex + 1);
+            }
+            throw new Error("سرویس میسترال خطا داد (کد " + res.status + "): " + (serverMessage || "بدون توضیح"));
+          }
+          return body;
+        });
+      });
+  };
+
+  var lastError = "";
+  attempt(0)
     .then(function (data) {
       var raw = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
       if (typeof raw !== "string" || !raw.trim()) throw new Error("مدل پاسخی برنگرداند.");
