@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body {
+    @apply h-full;
+  }
+
+  body {
+    @apply antialiased;
+  }
+}
+
+/*
+ * Spinners and pulsing placeholders already say "loading" by their shape or accessible name, so they
+ * hold still for a reader who asked for reduced motion.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse,
+  .animate-spin {
+    animation: none;
+  }
+}
+
+/* The builder's lively look: drifting colour blobs behind glass panels, a shifting gradient title,
+ * and a shimmer bar that says the generation is moving. */
+.builder-glass {
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background: rgb(15 23 42 / 0.6);
+  backdrop-filter: blur(16px);
+}
+
+.builder-gradient-text {
+  background: linear-gradient(120deg, #22d3ee, #a78bfa, #f472b6, #22d3ee);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: builder-hue 8s ease-in-out infinite;
+}
+
+.builder-cta {
+  background: linear-gradient(120deg, #06b6d4, #8b5cf6, #ec4899);
+  background-size: 200% 100%;
+  transition: background-position 0.5s ease, transform 0.2s ease;
+}
+
+.builder-cta:hover:not(:disabled) {
+  background-position: 100% 0;
+  transform: translateY(-1px);
+}
+
+.builder-blob {
+  filter: blur(80px);
+  animation: builder-drift 14s ease-in-out infinite;
+}
+
+.builder-blob-slow {
+  animation-duration: 20s;
+  animation-delay: -6s;
+}
+
+.builder-blob-slower {
+  animation-duration: 26s;
+  animation-delay: -12s;
+}
+
+.builder-shimmer {
+  background: linear-gradient(90deg, rgb(34 211 238 / 0.2), rgb(168 85 247 / 0.8), rgb(34 211 238 / 0.2));
+  background-size: 200% 100%;
+  animation: builder-hue 2s linear infinite;
+}
+
+@keyframes builder-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  33% {
+    transform: translate3d(2rem, 3rem, 0) scale(1.08);
+  }
+
+  66% {
+    transform: translate3d(-3rem, 1rem, 0) scale(0.95);
+  }
+}
+
+@keyframes builder-hue {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .builder-blob,
+  .builder-gradient-text,
+  .builder-shimmer {
+    animation: none;
+  }
+}
