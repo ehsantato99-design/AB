@@ -142,6 +142,10 @@
     <p style="font-weight:700;margin-top:1rem;font-size:.95rem">سبک ظاهری</p>
     <div class="chips" id="styles"></div>
 
+    <label class="block" for="model" style="margin-top:1.2rem">مدل هوش مصنوعی <span style="font-weight:400;color:#64748b">(هر مدلی که کلیدتان مجاز باشد این‌جا می‌آید)</span></label>
+    <select id="model" style="width:100%;border-radius:1rem;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#e2e8f0;padding:.7rem 1rem;font:inherit;outline:none"></select>
+    <p class="hint" id="modelhint">با وارد کردن کلید، مدل‌های فعال شما خودکار این‌جا لیست می‌شوند.</p>
+
     <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-top:1.4rem">
       <button class="cta" id="go">ساخت وب‌سایت</button>
       <a class="secondary" id="zip" style="display:none" download="site.zip">دانلود ZIP پروژه</a>
@@ -187,8 +191,12 @@ var EXAMPLES = [
 ];
 var MESSAGES = ["در حال بررسی درخواست شما…", "در حال طراحی ساختار صفحه…", "در حال نوشتن استایل‌ها…", "در حال افزودن تعامل‌ها…", "در حال نهایی‌سازی خروجی…"];
 var ALLOWED = ["index.html", "style.css", "script.js"];
-/* مدل‌ها به ترتیب کیفیت؛ اگر طرح رایگان یکی را نپذیرفت، خودکار سراغ بعدی می‌رویم. */
-var MODELS = ["mistral-large-latest", "mistral-medium-latest", "mistral-small-latest", "open-mistral-nemo"];
+/* مدل‌های پیش‌فرض به ترتیب کیفیت؛ اما لیست واقعی از سرویس گرفته می‌شود:
+ * هر مدلی که کلیدِ واردشده مجاز باشد، در منوی «مدل» ظاهر می‌شود و همان استفاده می‌شود. */
+var FALLBACK_MODELS = ["mistral-large-latest", "mistral-medium-latest", "mistral-small-latest", "open-mistral-nemo"];
+/* این‌ها چت‌مدل نیستند؛ از منو حذف می‌شوند. */
+var NON_CHAT = /embed|moderat|ocr|vox|audio|voice|image|realtime/i;
+var PREFERRED = /large|medium|small|nemo|ministral/i;
 var MAX_FILE_BYTES = 300000, MAX_TOTAL_BYTES = 600000;
 var KEY_STORE = "builder.mistral_key", HIST_STORE = "builder.history";
 
@@ -436,6 +444,56 @@ function render() {
   }
 }
 
+/* ---------- models for this key ---------- */
+
+var availableModels = FALLBACK_MODELS.slice(); // تا وقتی لیست واقعی نیامده
+var selectedModel = null;
+
+function rank(modelId) {
+  var preferred = PREFERRED.test(modelId) ? 0 : 1;
+  var quality = /large/i.test(modelId) ? 0 : /medium/i.test(modelId) ? 1 : /small/i.test(modelId) ? 2 : /nemo|ministral/i.test(modelId) ? 3 : 4;
+  return preferred * 10 + quality;
+}
+
+function fetchModels(key) {
+  return fetch("https://api.mistral.ai/v1/models", {
+    headers: { "Accept": "application/json", "Authorization": "Bearer " + key }
+  })
+    .then(function (res) { return res.ok ? res.json() : null; })
+    .then(function (body) {
+      if (!body || !Array.isArray(body.data)) return false;
+      var ids = body.data
+        .map(function (m) { return m && m.id; })
+        .filter(function (id) { return typeof id === "string" && !NON_CHAT.test(id); });
+      if (!ids.length) return false;
+      ids.sort(function (a, b) { return rank(a) - rank(b); });
+      availableModels = ids;
+      renderModelMenu();
+      return true;
+    })
+    .catch(function () { return false; });
+}
+
+function renderModelMenu() {
+  var select = el("model");
+  var previous = selectedModel || localStorage.getItem("builder.model");
+  select.innerHTML = "";
+  availableModels.forEach(function (id) {
+    var option = document.createElement("option");
+    option.value = id;
+    option.textContent = id + (PREFERRED.test(id) ? "" : " (آزمایشی)");
+    if (id === previous) option.selected = true;
+    select.appendChild(option);
+  });
+  selectedModel = select.value || availableModels[0];
+  el("modelhint").textContent = fa(availableModels.length) + " مدل برای کلید شما فعال است؛ اگر یکی خطا داد، بقیه خودکار امتحان می‌شوند.";
+}
+
+el("model").addEventListener("change", function () {
+  selectedModel = el("model").value;
+  try { localStorage.setItem("builder.model", selectedModel); } catch (e) { /* بی‌اهمیت */ }
+});
+
 /* ---------- generation ---------- */
 
 function generate() {
@@ -461,23 +519,25 @@ function generate() {
   var user = "Build the static site this request describes:\n\n" + prompt;
   if (style) user += "\n\nVisual style to follow: " + style;
 
-  var attempt = function (modelIndex) {
-    if (modelIndex >= MODELS.length) {
-      throw new Error("هیچ‌کدام از مدل‌های میسترال در دسترس نبودند. متن خطای سرور: " + lastError);
+  var lastError = "";
+  var attempt = function (modelIndex, jsonMode) {
+    if (modelIndex >= availableModels.length) {
+      throw new Error("هیچ‌کدام از مدل‌های میسترال پذیرفته نشدند. متن خطای سرور: " + (lastError || "نامشخص"));
     }
-    var model = MODELS[modelIndex];
+    var model = availableModels[modelIndex];
+    var payload = {
+      model: model,
+      temperature: 0.6,
+      messages: [
+        { role: "system", content: SYSTEM_PROMPT },
+        { role: "user", content: user }
+      ]
+    };
+    if (jsonMode) payload.response_format = { type: "json_object" };
     return fetch("https://api.mistral.ai/v1/chat/completions", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json", "Authorization": "Bearer " + key },
-      body: JSON.stringify({
-        model: model,
-        temperature: 0.6,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          { role: "user", content: user }
-        ]
-      })
+      body: JSON.stringify(payload)
     })
       .then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (body) {
@@ -485,11 +545,13 @@ function generate() {
           if (res.status === 401) throw new Error("کلید API نامعتبر است؛ آن را دوباره چک کنید. (" + (serverMessage || "unauthorized") + ")");
           if (res.status === 429) throw new Error("محدودیت نرخ سرویس رایگان؛ چند دقیقه بعد دوباره تلاش کنید. (" + (serverMessage || "rate limited") + ")");
           if (!res.ok) {
+            /* ۴۲۲ با حالت JSON: شاید این مدل حالت JSON نمی‌فهمد؛ همان مدل را بدون آن امتحان کن. */
+            if (res.status === 422 && jsonMode) return attempt(modelIndex, false);
             /* مدلِ در دسترس‌نیست (۴۰۳/۴۰۴/۴۲۲): با مدل بعدی امتحان کن؛ بقیه خطاها را نشان بده. */
-            if ((res.status === 403 || res.status === 404 || res.status === 422) && modelIndex + 1 < MODELS.length) {
+            if ((res.status === 403 || res.status === 404 || res.status === 422) && modelIndex + 1 < availableModels.length) {
               lastError = serverMessage || ("HTTP " + res.status);
-              el("loadingmsg").textContent = "مدل " + model + " در دسترس نبود؛ مدل جایگزین را امتحان می‌کنیم…";
-              return attempt(modelIndex + 1);
+              el("loadingmsg").textContent = "مدل " + model + " پذیرفته نشد؛ مدل جایگزین را امتحان می‌کنیم…";
+              return attempt(modelIndex + 1, jsonMode);
             }
             throw new Error("سرویس میسترال خطا داد (کد " + res.status + "): " + (serverMessage || "بدون توضیح"));
           }
@@ -498,8 +560,8 @@ function generate() {
       });
   };
 
-  var lastError = "";
-  attempt(0)
+  var startIndex = availableModels.indexOf(selectedModel);
+  attempt(startIndex >= 0 ? startIndex : 0, true)
     .then(function (data) {
       var raw = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
       if (typeof raw !== "string" || !raw.trim()) throw new Error("مدل پاسخی برنگرداند.");
@@ -554,10 +616,15 @@ el("prompt").addEventListener("input", updateCounter);
 
 el("go").addEventListener("click", generate);
 el("apikey").addEventListener("change", function () {
-  try { localStorage.setItem(KEY_STORE, el("apikey").value.trim()); } catch (e) { /* بی‌اهمیت */ }
+  var key = el("apikey").value.trim();
+  try { localStorage.setItem(KEY_STORE, key); } catch (e) { /* بی‌اهمیت */ }
+  if (key) fetchModels(key);
 });
 
-try { var savedKey = localStorage.getItem(KEY_STORE); if (savedKey) el("apikey").value = savedKey; } catch (e) { /* بی‌اهمیت */ }
+try {
+  var savedKey = localStorage.getItem(KEY_STORE);
+  if (savedKey) { el("apikey").value = savedKey; fetchModels(savedKey); }
+} catch (e) { /* بی‌اهمیت */ }
 updateCounter();
 renderHistory();
 </script>
