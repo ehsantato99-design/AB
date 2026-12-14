@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>وب‌سایت‌ساز هوشمند</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: "Segoe UI", Tahoma, Vazirmatn, sans-serif;
+    background: linear-gradient(160deg, #020617, #0f172a 55%, #1e1b4b);
+    color: #e2e8f0;
+    overflow-x: hidden;
+  }
+  .blob {
+    position: fixed; border-radius: 50%; filter: blur(90px);
+    pointer-events: none; z-index: 0;
+    animation: drift 16s ease-in-out infinite;
+  }
+  .blob-1 { top: -8rem; right: -6rem; width: 24rem; height: 24rem; background: rgba(217,70,239,.28); }
+  .blob-2 { top: 30%; left: -8rem; width: 26rem; height: 26rem; background: rgba(34,211,238,.22); animation-duration: 22s; animation-delay: -6s; }
+  .blob-3 { bottom: -10rem; right: 25%; width: 20rem; height: 20rem; background: rgba(139,92,246,.25); animation-duration: 28s; animation-delay: -12s; }
+  @keyframes drift {
+    0%, 100% { transform: translate3d(0,0,0) scale(1); }
+    33% { transform: translate3d(2.5rem, 3rem, 0) scale(1.08); }
+    66% { transform: translate3d(-3rem, 1.5rem, 0) scale(.94); }
+  }
+  main { position: relative; z-index: 1; max-width: 72rem; margin: 0 auto; padding: 2.5rem 1rem 3rem; }
+  header { text-align: center; margin-bottom: 2rem; }
+  .eyebrow { color: #67e8f9; font-size: .9rem; font-weight: 600; }
+  h1 {
+    margin-top: .5rem; font-size: clamp(2rem, 6vw, 3rem); font-weight: 800;
+    background: linear-gradient(120deg, #22d3ee, #a78bfa, #f472b6, #22d3ee);
+    background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: hue 8s ease-in-out infinite;
+  }
+  @keyframes hue { 0%,100% { background-position: 0 50%; } 50% { background-position: 100% 50%; } }
+  .lead { margin-top: 1rem; color: #94a3b8; font-size: 1.05rem; }
+  .glass {
+    border: 1px solid rgba(255,255,255,.1); border-radius: 1.5rem;
+    background: rgba(15,23,42,.65); backdrop-filter: blur(16px);
+    padding: 1.5rem;
+  }
+  label.block { display: block; font-weight: 700; margin-bottom: .6rem; }
+  textarea, input[type=password] {
+    width: 100%; border-radius: 1rem; border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.05); color: #e2e8f0; padding: .8rem 1rem;
+    font: inherit; outline: none; transition: border-color .2s, box-shadow .2s;
+  }
+  textarea:focus, input:focus { border-color: rgba(34,211,238,.6); box-shadow: 0 0 0 3px rgba(34,211,238,.25); }
+  .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+  .chip {
+    border-radius: 999px; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.05);
+    color: #cbd5e1; padding: .35rem 1rem; font-size: .85rem; cursor: pointer; transition: all .2s;
+  }
+  .chip:hover { border-color: rgba(103,232,249,.5); color: #fff; }
+  .chip.active {
+    border-color: transparent; color: #020617; font-weight: 700;
+    background: linear-gradient(120deg, #22d3ee, #d946ef);
+  }
+  .cta {
+    display: inline-flex; align-items: center; gap: .6rem; border: none; cursor: pointer;
+    border-radius: 1rem; padding: .9rem 2rem; font: inherit; font-size: 1.05rem; font-weight: 800; color: #fff;
+    background: linear-gradient(120deg, #06b6d4, #8b5cf6, #ec4899); background-size: 200% 100%;
+    transition: background-position .5s, transform .2s, opacity .2s;
+  }
+  .cta:hover:not(:disabled) { background-position: 100% 0; transform: translateY(-1px); }
+  .cta:disabled { opacity: .45; cursor: not-allowed; }
+  .secondary {
+    display: inline-block; border-radius: 1rem; padding: .9rem 1.6rem; text-decoration: none; font-weight: 700;
+    border: 1px solid rgba(103,232,249,.4); background: rgba(255,255,255,.05); color: #a5f3fc;
+  }
+  .secondary:hover { background: rgba(255,255,255,.1); }
+  .alert {
+    margin-top: 1rem; border-radius: 1rem; padding: .8rem 1rem; font-size: .95rem;
+    border: 1px solid rgba(251,113,133,.4); background: rgba(244,63,94,.12); color: #fda4af;
+  }
+  .hint { color: #64748b; font-size: .8rem; margin-top: .4rem; }
+  .examples { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+  .example {
+    border-radius: .8rem; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.05);
+    color: #94a3b8; padding: .35rem .8rem; font-size: .75rem; cursor: pointer;
+  }
+  .example:hover { border-color: rgba(217,70,239,.5); color: #fff; }
+  .spin {
+    display: inline-block; width: 1.2rem; height: 1.2rem; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; animation: rot 1s linear infinite;
+  }
+  @keyframes rot { to { transform: rotate(360deg); } }
+  .shimmer {
+    height: .5rem; border-radius: 999px; width: 100%;
+    background: linear-gradient(90deg, rgba(34,211,238,.2), rgba(168,85,247,.8), rgba(34,211,238,.2));
+    background-size: 200% 100%; animation: hue 2s linear infinite;
+  }
+  .center { text-align: center; }
+  .tabs { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .tab { border: none; cursor: pointer; border-radius: .8rem; padding: .5rem 1rem; font: inherit; font-size: .85rem; background: transparent; color: #94a3b8; }
+  .tab:hover { background: rgba(255,255,255,.06); color: #fff; }
+  .tab.active { background: rgba(255,255,255,.15); color: #fff; font-weight: 700; }
+  .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; border-bottom: 1px solid rgba(255,255,255,.1); padding: 0 0 .8rem; margin-bottom: .8rem; }
+  iframe { width: 100%; height: 30rem; border: 0; border-radius: 1rem; background: #fff; }
+  pre {
+    direction: ltr; text-align: left; max-height: 30rem; overflow: auto; border-radius: 1rem;
+    background: rgba(2,6,23,.8); padding: 1.2rem; font-size: .78rem; line-height: 1.6; color: #cbd5e1;
+    white-space: pre; tab-size: 2;
+  }
+  .history { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; }
+  .hcard {
+    text-align: right; cursor: pointer; border-radius: 1.2rem; padding: 1.1rem; font: inherit;
+    border: 1px solid rgba(255,255,255,.1); background: rgba(15,23,42,.65); color: inherit;
+    transition: transform .2s, border-color .2s;
+  }
+  .hcard:hover { transform: translateY(-2px); border-color: rgba(103,232,249,.4); }
+  .hcard .t { font-weight: 800; color: #fff; }
+  .hcard .p { margin-top: .3rem; font-size: .8rem; color: #64748b; }
+  .hcard .d { margin-top: .6rem; font-size: .7rem; color: #67e8f9; }
+  h2 { font-size: 1.25rem; margin-bottom: .8rem; }
+  section { margin-top: 2rem; }
+  footer { text-align: center; color: #475569; font-size: .85rem; margin-top: 3rem; }
+  @media (prefers-reduced-motion: reduce) { .blob, h1, .shimmer { animation: none; } }
+</style>
+</head>
+<body>
+<div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div>
+<main>
+  <header>
+    <p class="eyebrow">قدرت‌گرفته از هوش مصنوعی میسترال — نسخه رایگان</p>
+    <h1>وب‌سایت‌ساز هوشمند</h1>
+    <p class="lead">توضیح دهید چه وب‌سایتی می‌خواهید؛ کد واقعی HTML، CSS و JavaScript تحویل بگیرید، زنده ببینید و دانلود کنید.</p>
+  </header>
+
+  <section class="glass">
+    <label class="block" for="apikey">کلید API میسترال <span style="font-weight:400;color:#64748b">(فقط در مرورگر خودتان ذخیره می‌شود)</span></label>
+    <input id="apikey" type="password" placeholder="مثلاً: 2xKb…" autocomplete="off">
+    <p class="hint">کلید رایگان را از <a href="https://console.mistral.ai/api-keys" target="_blank" rel="noopener" style="color:#67e8f9">console.mistral.ai/api-keys</a> بگیرید — بدون نیاز به کارت بانکی.</p>
+
+    <label class="block" for="prompt" style="margin-top:1.2rem">چه وب‌سایتی می‌خواهید؟</label>
+    <textarea id="prompt" rows="4" maxlength="4000" placeholder="مثلاً: یک وب‌سایت معرفی برای استودیو عکاسی، با گالری نمونه‌کارها، تعرفه‌ها و فرم تماس…"></textarea>
+    <p class="hint" id="counter">۰ / ۴٬۰۰۰</p>
+
+    <p style="font-weight:700;margin-top:1rem;font-size:.95rem">سبک ظاهری</p>
+    <div class="chips" id="styles"></div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-top:1.4rem">
+      <button class="cta" id="go">ساخت وب‌سایت</button>
+      <a class="secondary" id="zip" style="display:none" download="site.zip">دانلود ZIP پروژه</a>
+    </div>
+    <div id="error" class="alert" style="display:none" role="alert"></div>
+
+    <div style="border-top:1px solid rgba(255,255,255,.1);margin-top:1.2rem;padding-top:.9rem">
+      <p class="hint">نمونه‌های آماده:</p>
+      <div class="examples" id="examples"></div>
+    </div>
+  </section>
+
+  <section class="glass center" id="loading" style="display:none">
+    <div class="shimmer"></div>
+    <p id="loadingmsg" style="margin-top:1rem;font-weight:600;color:#a5f3fc">در حال بررسی درخواست شما…</p>
+    <p style="margin-top:.4rem;color:#64748b;font-size:.85rem">ساخت یک سایت کامل معمولاً چند ده ثانیه طول می‌کشد؛ صفحه را نبندید.</p>
+  </section>
+
+  <section class="glass" id="result" style="display:none">
+    <div class="card-head">
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <strong id="title"></strong>
+    </div>
+    <div id="view"></div>
+  </section>
+
+  <section id="historywrap" style="display:none">
+    <h2>پروژه‌های ساخته‌شده</h2>
+    <div class="history" id="history"></div>
+  </section>
+
+  <footer>خروجی هر پروژه کد استاتیک واقعی است؛ فایل‌ها را دانلود کنید و هر جا خواستید میزبانی کنید.</footer>
+</main>
+
+<script>
+"use strict";
+
+var STYLES = ["مینیمال و تمیز", "شیشه‌ای (گلس‌مورفیسم)", "نئون روی زمینه تیره", "رنگارنگ و پرانرژی", "کلاسیک و رسمی"];
+var EXAMPLES = [
+  "یک لندینگ برای کافه‌ای دنج در تهران، با منو، ساعت کاری و فرم رزرو",
+  "وب‌سایت رزومه شخصی برای یک توسعه‌دهنده فرانت‌اند، همراه با نمونه‌کارها",
+  "فروشگاه کوچک گیاهان آپارتمانی با دسته‌بندی محصول و سبد خرید ساده"
+];
+var MESSAGES = ["در حال بررسی درخواست شما…", "در حال طراحی ساختار صفحه…", "در حال نوشتن استایل‌ها…", "در حال افزودن تعامل‌ها…", "در حال نهایی‌سازی خروجی…"];
+var ALLOWED = ["index.html", "style.css", "script.js"];
+var MODEL = "mistral-large-latest";
+var MAX_FILE_BYTES = 300000, MAX_TOTAL_BYTES = 600000;
+var KEY_STORE = "builder.mistral_key", HIST_STORE = "builder.history";
+
+var SYSTEM_PROMPT = [
+  "You are a senior front-end engineer who builds complete, production-quality static websites.",
+  "You answer with one JSON document and nothing else.",
+  'The JSON document has this exact shape: {"title": "<short site title>", "files": [{"path": "index.html", "content": "<full HTML>"}, {"path": "style.css", "content": "<full CSS>"}, {"path": "script.js", "content": "<full JS>"}]}',
+  "Rules:",
+  "- Write every visible text in the same language the user's request is written in; Persian requests get Persian text, laid out right-to-left with dir=\"rtl\" lang=\"fa\" on <html>.",
+  "- index.html is a complete standalone document: doctype, meta viewport, and it links style.css and script.js by relative path. It must not embed the CSS or JS inline.",
+  "- style.css and script.js must exist and be non-empty, even when minimal.",
+  "- Modern, polished, responsive design: a coherent palette, generous spacing, hover and focus states, smooth transitions, and a tasteful entrance animation. No external assets: no CDN links, no fonts or images fetched from the network; use system font stacks, CSS gradients, inline SVG and emoji.",
+  "- script.js adds real, working interactivity the site's content calls for (menus, filtering, forms with inline validation, tabs, sliders): no placeholder alert() calls, no dead buttons.",
+  "- Realistic content everywhere: no lorem ipsum, no TODO comments.",
+  "Return only the JSON document."
+].join("\n");
+
+var el = function (id) { return document.getElementById(id); };
+var fa = function (n) { return Number(n).toLocaleString("fa-IR"); };
+
+function setError(msg) {
+  var box = el("error");
+  if (!msg) { box.style.display = "none"; return; }
+  box.textContent = msg;
+  box.style.display = "block";
+}
+
+/* ---------- validation (mirror of the API's rules) ---------- */
+
+function stripFence(text) {
+  var t = text.trim();
+  if (t.indexOf("```") === 0) {
+    t = t.replace(/^```[a-zA-Z0-9]*\n/, "").replace(/\n```\s*$/, "");
+  }
+  return t;
+}
+
+function validateSite(payload) {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) throw new Error("پاسخ مدل یک شیء JSON نبود.");
+  var title = payload.title;
+  if (typeof title !== "string" || !title.trim()) throw new Error("مدل عنوانی برای سایت برنگرداند.");
+  var files = payload.files;
+  if (!Array.isArray(files) || !files.length) throw new Error("مدل هیچ فایلی برای سایت برنگرداند.");
+
+  var kept = {};
+  for (var i = 0; i < files.length; i++) {
+    var f = files[i];
+    if (!f || typeof f !== "object") continue;
+    if (ALLOWED.indexOf(f.path) === -1 || typeof f.content !== "string" || !f.content.trim()) continue;
+    var bytes = new TextEncoder().encode(f.content).length;
+    if (bytes > MAX_FILE_BYTES) throw new Error("فایل " + f.path + " از حد مجاز حجم بزرگ‌تر است.");
+    kept[f.path] = f.content;
+  }
+  var html = kept["index.html"];
+  if (html === undefined) throw new Error("مدل فایل index.html را برنگرداند.");
+  if (!/<html[\s>]/i.test(html)) throw new Error("index.html تولیدشده یک سند HTML کامل نبود.");
+  if (/<script\b[^>]*\bsrc\s*=/i.test(html) || /(?:src|href)\s*=\s*["']\s*(?:https?:)?\/\//i.test(html)) {
+    throw new Error("index.html تولیدشده به منابع بیرونی ارجاع می‌داد؛ پذیرفته نشد.");
+  }
+  var total = 0;
+  ALLOWED.forEach(function (p) { if (kept[p]) total += new TextEncoder().encode(kept[p]).length; });
+  if (total > MAX_TOTAL_BYTES) throw new Error("حجم کل سایت تولیدشده از حد مجاز بیشتر است.");
+
+  var out = [];
+  ALLOWED.forEach(function (p) { if (kept[p]) out.push({ path: p, content: kept[p] }); });
+  return { title: title.trim(), files: out };
+}
+
+/* ---------- zip (store method, utf-8 names) ---------- */
+
+var CRC_TABLE = (function () {
+  var table = new Uint32Array(256);
+  for (var n = 0; n < 256; n++) {
+    var c = n;
+    for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    table[n] = c >>> 0;
+  }
+  return table;
+})();
+
+function crc32(bytes) {
+  var c = 0xFFFFFFFF;
+  for (var i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+function makeZip(files) {
+  var encoder = new TextEncoder();
+  var parts = [], central = [], offset = 0;
+  var dosTime = 0, dosDate = ((new Date().getFullYear() - 1980) << 9) | ((new Date().getMonth() + 1) << 5) | new Date().getDate();
+
+  files.forEach(function (file) {
+    var nameBytes = encoder.encode(file.path);
+    var data = encoder.encode(file.content);
+    var crc = crc32(data);
+    var local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true);
+    local.setUint16(4, 20, true);
+    local.setUint16(6, 0x0800, true); // utf-8 names
+    local.setUint16(8, 0, true);      // store
+    local.setUint16(10, dosTime, true);
+    local.setUint16(12, dosDate, true);
+    local.setUint32(14, crc, true);
+    local.setUint32(18, data.length, true);
+    local.setUint32(22, data.length, true);
+    local.setUint16(26, nameBytes.length, true);
+    local.setUint16(28, 0, true);
+    parts.push(new Uint8Array(local.buffer), nameBytes, data);
+
+    var dir = new DataView(new ArrayBuffer(46));
+    dir.setUint32(0, 0x02014b50, true);
+    dir.setUint16(4, 20, true);
+    dir.setUint16(6, 20, true);
+    dir.setUint16(8, 0x0800, true);
+    dir.setUint16(10, 0, true);
+    dir.setUint16(12, dosTime, true);
+    dir.setUint16(14, dosDate, true);
+    dir.setUint32(16, crc, true);
+    dir.setUint32(20, data.length, true);
+    dir.setUint32(24, data.length, true);
+    dir.setUint16(28, nameBytes.length, true);
+    dir.setUint32(42, offset, true);
+    central.push(new Uint8Array(dir.buffer), nameBytes);
+
+    offset += 30 + nameBytes.length + data.length;
+  });
+
+  var centralSize = central.reduce(function (sum, part) { return sum + part.length; }, 0);
+  var end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, files.length, true);
+  end.setUint16(10, files.length, true);
+  end.setUint32(12, centralSize, true);
+  end.setUint32(16, offset, true);
+
+  var all = parts.concat(central, [new Uint8Array(end.buffer)]);
+  var size = all.reduce(function (sum, part) { return sum + part.length; }, 0);
+  var out = new Uint8Array(size), pos = 0;
+  all.forEach(function (part) { out.set(part, pos); pos += part.length; });
+  return out;
+}
+
+/* ---------- preview composition ---------- */
+
+function composePreview(site) {
+  var file = function (path) {
+    for (var i = 0; i < site.files.length; i++) if (site.files[i].path === path) return site.files[i].content;
+    return undefined;
+  };
+  var html = file("index.html") || "";
+  var css = file("style.css"), js = file("script.js");
+  if (css !== undefined) {
+    html = /<link[^>]*style\.css[^>]*>/i.test(html)
+      ? html.replace(/<link[^>]*style\.css[^>]*>/i, function () { return "<style>\n" + css + "\n</style>"; })
+      : html.replace(/<\/head>/i, function () { return "<style>\n" + css + "\n</style>\n</head>"; });
+  }
+  if (js !== undefined) {
+    var inline = "<script>\n" + js + "\n<\/script>";
+    html = /<script[^>]*script\.js[^>]*>\s*<\/script>/i.test(html)
+      ? html.replace(/<script[^>]*script\.js[^>]*>\s*<\/script>/i, function () { return inline; })
+      : html.replace(/<\/body>/i, function () { return inline + "\n</body>"; });
+  }
+  return html;
+}
+
+/* ---------- history (localStorage) ---------- */
+
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem(HIST_STORE) || "[]"); } catch (e) { return []; }
+}
+function saveHistory(list) {
+  try { localStorage.setItem(HIST_STORE, JSON.stringify(list.slice(0, 12))); } catch (e) { /* پر شدن سهمیه: بی‌اهمیت */ }
+}
+function renderHistory() {
+  var list = loadHistory();
+  el("historywrap").style.display = list.length ? "block" : "none";
+  el("history").innerHTML = "";
+  list.forEach(function (entry) {
+    var card = document.createElement("button");
+    card.className = "hcard";
+    card.type = "button";
+    var t = document.createElement("div"); t.className = "t"; t.textContent = entry.title; card.appendChild(t);
+    var p = document.createElement("div"); p.className = "p"; p.textContent = entry.prompt; card.appendChild(p);
+    var d = document.createElement("div"); d.className = "d";
+    d.textContent = new Date(entry.at).toLocaleDateString("fa-IR") + " · " + fa(entry.files.length) + " فایل";
+    card.appendChild(d);
+    card.addEventListener("click", function () { show(entry.site); });
+    el("history").appendChild(card);
+  });
+}
+
+/* ---------- rendering the result ---------- */
+
+var current = null, currentTab = "preview";
+
+function fileOf(site, path) {
+  for (var i = 0; i < site.files.length; i++) if (site.files[i].path === path) return site.files[i].content;
+  return "";
+}
+
+function show(site) {
+  current = site;
+  currentTab = "preview";
+  el("result").style.display = "block";
+  el("title").textContent = site.title;
+  var tabs = el("tabs");
+  tabs.innerHTML = "";
+  ["preview", "index.html", "style.css", "script.js"].forEach(function (name) {
+    if (name !== "preview" && !fileOf(site, name)) return;
+    var b = document.createElement("button");
+    b.className = "tab";
+    b.type = "button";
+    b.setAttribute("role", "tab");
+    b.textContent = name === "preview" ? "پیش‌نمایش زنده" : name;
+    b.addEventListener("click", function () { currentTab = name; render(); });
+    b.dataset.name = name;
+    tabs.appendChild(b);
+  });
+  render();
+  var zip = el("zip");
+  zip.style.display = "inline-block";
+  var blob = new Blob([makeZip(site.files)], { type: "application/zip" });
+  zip.href = URL.createObjectURL(blob);
+  zip.download = (site.title.slice(0, 40) || "site") + ".zip";
+}
+
+function render() {
+  var view = el("view");
+  view.innerHTML = "";
+  Array.prototype.forEach.call(el("tabs").children, function (tab) {
+    tab.classList.toggle("active", tab.dataset.name === currentTab);
+  });
+  if (currentTab === "preview") {
+    var frame = document.createElement("iframe");
+    frame.setAttribute("title", "پیش‌نمایش " + current.title);
+    frame.setAttribute("sandbox", "allow-scripts");
+    frame.srcdoc = composePreview(current);
+    view.appendChild(frame);
+  } else {
+    var pre = document.createElement("pre");
+    var code = document.createElement("code");
+    code.textContent = fileOf(current, currentTab);
+    pre.appendChild(code);
+    view.appendChild(pre);
+  }
+}
+
+/* ---------- generation ---------- */
+
+function generate() {
+  var key = el("apikey").value.trim();
+  var prompt = el("prompt").value.trim();
+  var style = currentStyle;
+
+  if (!key) { setError("اول کلید API میسترال را وارد کنید (رایگان از console.mistral.ai)."); return; }
+  if (prompt.length < 10) { setError("توضیح خیلی کوتاه است؛ کمی دقیق‌تر بنویسید (حداقل ۱۰ نویسه)."); return; }
+
+  try { localStorage.setItem(KEY_STORE, key); } catch (e) { /* حالت خصوصی مرورگر */ }
+  setError(null);
+  el("go").disabled = true;
+  el("loading").style.display = "block";
+  el("result").style.display = "none";
+  var step = 0;
+  el("loadingmsg").textContent = MESSAGES[0];
+  var timer = setInterval(function () {
+    step = (step + 1) % MESSAGES.length;
+    el("loadingmsg").textContent = MESSAGES[step];
+  }, 2500);
+
+  var user = "Build the static site this request describes:\n\n" + prompt;
+  if (style) user += "\n\nVisual style to follow: " + style;
+
+  fetch("https://api.mistral.ai/v1/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Accept": "application/json", "Authorization": "Bearer " + key },
+    body: JSON.stringify({
+      model: MODEL,
+      temperature: 0.6,
+      response_format: { type: "json_object" },
+      messages: [
+        { role: "system", content: SYSTEM_PROMPT },
+        { role: "user", content: user }
+      ]
+    })
+  })
+    .then(function (res) {
+      if (res.status === 401) throw new Error("کلید API نامعتبر است؛ آن را دوباره چک کنید.");
+      if (res.status === 429) throw new Error("محدودیت نرخ سرویس رایگان؛ چند دقیقه بعد دوباره تلاش کنید.");
+      if (!res.ok) throw new Error("سرویس میسترال خطا داد (کد " + res.status + ").");
+      return res.json();
+    })
+    .then(function (data) {
+      var raw = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+      if (typeof raw !== "string" || !raw.trim()) throw new Error("مدل پاسخی برنگرداند.");
+      var site = validateSite(JSON.parse(stripFence(raw)));
+      var history = loadHistory();
+      history.unshift({ title: site.title, prompt: prompt, at: Date.now(), files: site.files, site: site });
+      saveHistory(history);
+      renderHistory();
+      el("loading").style.display = "none";
+      show(site);
+    })
+    .catch(function (err) {
+      el("loading").style.display = "none";
+      setError(err instanceof SyntaxError ? "پاسخ مدل JSON معتبر نبود؛ دوباره تلاش کنید." : (err.message || "خطای ناشناخته"));
+    })
+    .finally(function () {
+      clearInterval(timer);
+      el("go").disabled = false;
+    });
+}
+
+/* ---------- wiring ---------- */
+
+var currentStyle = STYLES[0];
+
+STYLES.forEach(function (name, index) {
+  var chip = document.createElement("button");
+  chip.className = "chip" + (index === 0 ? " active" : "");
+  chip.type = "button";
+  chip.textContent = name;
+  chip.addEventListener("click", function () {
+    currentStyle = name;
+    Array.prototype.forEach.call(el("styles").children, function (c) { c.classList.remove("active"); });
+    chip.classList.add("active");
+  });
+  el("styles").appendChild(chip);
+});
+
+EXAMPLES.forEach(function (text) {
+  var b = document.createElement("button");
+  b.className = "example";
+  b.type = "button";
+  b.textContent = text;
+  b.addEventListener("click", function () { el("prompt").value = text; updateCounter(); });
+  el("examples").appendChild(b);
+});
+
+function updateCounter() {
+  el("counter").textContent = fa(el("prompt").value.length) + " / ۴٬۰۰۰";
+}
+el("prompt").addEventListener("input", updateCounter);
+
+el("go").addEventListener("click", generate);
+el("apikey").addEventListener("change", function () {
+  try { localStorage.setItem(KEY_STORE, el("apikey").value.trim()); } catch (e) { /* بی‌اهمیت */ }
+});
+
+try { var savedKey = localStorage.getItem(KEY_STORE); if (savedKey) el("apikey").value = savedKey; } catch (e) { /* بی‌اهمیت */ }
+updateCounter();
+renderHistory();
+</script>
+</body>
+</html>
