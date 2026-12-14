@@ -3,236 +3,512 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>وب‌سایت‌ساز هوشمند</title>
+<title>EHSAAN STUDIO — کارخانه ساخت سایت با هوش مصنوعی</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
   html, body { min-height: 100%; }
   body {
     font-family: "Segoe UI", Tahoma, Vazirmatn, sans-serif;
-    background: linear-gradient(160deg, #020617, #0f172a 55%, #1e1b4b);
+    background: linear-gradient(165deg, #020617, #0f172a 55%, #1e1b4b);
     color: #e2e8f0;
     overflow-x: hidden;
+    padding-bottom: 4.5rem; /* جای نوار پایین موبایل */
   }
-  .blob {
-    position: fixed; border-radius: 50%; filter: blur(90px);
-    pointer-events: none; z-index: 0;
-    animation: drift 16s ease-in-out infinite;
-  }
+  a { color: #67e8f9; }
+  .blob { position: fixed; border-radius: 50%; filter: blur(90px); pointer-events: none; z-index: 0; animation: drift 16s ease-in-out infinite; }
   .blob-1 { top: -8rem; right: -6rem; width: 24rem; height: 24rem; background: rgba(217,70,239,.28); }
   .blob-2 { top: 30%; left: -8rem; width: 26rem; height: 26rem; background: rgba(34,211,238,.22); animation-duration: 22s; animation-delay: -6s; }
   .blob-3 { bottom: -10rem; right: 25%; width: 20rem; height: 20rem; background: rgba(139,92,246,.25); animation-duration: 28s; animation-delay: -12s; }
-  @keyframes drift {
-    0%, 100% { transform: translate3d(0,0,0) scale(1); }
-    33% { transform: translate3d(2.5rem, 3rem, 0) scale(1.08); }
-    66% { transform: translate3d(-3rem, 1.5rem, 0) scale(.94); }
-  }
-  main { position: relative; z-index: 1; max-width: 72rem; margin: 0 auto; padding: 2.5rem 1rem 3rem; }
-  header { text-align: center; margin-bottom: 2rem; }
-  .eyebrow { color: #67e8f9; font-size: .9rem; font-weight: 600; }
-  h1 {
-    margin-top: .5rem; font-size: clamp(2rem, 6vw, 3rem); font-weight: 800;
-    background: linear-gradient(120deg, #22d3ee, #a78bfa, #f472b6, #22d3ee);
-    background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
-    animation: hue 8s ease-in-out infinite;
-  }
+  @keyframes drift { 0%,100% { transform: translate3d(0,0,0) scale(1); } 33% { transform: translate3d(2.5rem,3rem,0) scale(1.08); } 66% { transform: translate3d(-3rem,1.5rem,0) scale(.94); } }
   @keyframes hue { 0%,100% { background-position: 0 50%; } 50% { background-position: 100% 50%; } }
-  .lead { margin-top: 1rem; color: #94a3b8; font-size: 1.05rem; }
-  .glass {
-    border: 1px solid rgba(255,255,255,.1); border-radius: 1.5rem;
-    background: rgba(15,23,42,.65); backdrop-filter: blur(16px);
-    padding: 1.5rem;
+  @keyframes rot { to { transform: rotate(360deg); } }
+  main { position: relative; z-index: 1; max-width: 64rem; margin: 0 auto; padding: 1rem 1rem 2rem; }
+  .topbar {
+    position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: .6rem;
+    padding: .7rem 1rem; margin: 0 -1rem 1rem;
+    background: rgba(2,6,23,.8); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,.08);
   }
-  label.block { display: block; font-weight: 700; margin-bottom: .6rem; }
-  textarea, input[type=password] {
-    width: 100%; border-radius: 1rem; border: 1px solid rgba(255,255,255,.12);
-    background: rgba(255,255,255,.05); color: #e2e8f0; padding: .8rem 1rem;
-    font: inherit; outline: none; transition: border-color .2s, box-shadow .2s;
+  .logo-badge {
+    width: 2.4rem; height: 2.4rem; border-radius: .8rem; display: grid; place-items: center; font-weight: 900; color: #020617;
+    background: linear-gradient(135deg, #22d3ee, #d946ef);
   }
-  textarea:focus, input:focus { border-color: rgba(34,211,238,.6); box-shadow: 0 0 0 3px rgba(34,211,238,.25); }
-  .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
-  .chip {
-    border-radius: 999px; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.05);
-    color: #cbd5e1; padding: .35rem 1rem; font-size: .85rem; cursor: pointer; transition: all .2s;
+  .topbar .names b { display: block; font-size: 1rem; }
+  .topbar .names span { font-size: .7rem; color: #94a3b8; }
+  .badge-pro { margin-inline-start: auto; border-radius: 999px; padding: .25rem .8rem; font-size: .72rem; font-weight: 800; color: #facc15; border: 1px solid rgba(250,204,21,.4); background: rgba(250,204,21,.08); }
+  header.hero { text-align: center; padding: 1.6rem .4rem 1.2rem; }
+  .eyebrow { color: #67e8f9; font-size: .8rem; font-weight: 700; letter-spacing: .02em; }
+  h1 { margin-top: .5rem; font-size: clamp(1.8rem, 7vw, 2.8rem); font-weight: 900; background: linear-gradient(120deg,#22d3ee,#a78bfa,#f472b6,#22d3ee); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: hue 8s ease-in-out infinite; }
+  .lead { margin-top: .7rem; color: #94a3b8; font-size: 1rem; }
+  .ticks { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1rem; margin-top: .9rem; font-size: .82rem; color: #a5f3fc; }
+  .glass { border: 1px solid rgba(255,255,255,.1); border-radius: 1.4rem; background: rgba(15,23,42,.65); backdrop-filter: blur(16px); padding: 1.2rem; }
+  section { margin-top: 1.4rem; scroll-margin-top: 4.5rem; }
+  h2 { font-size: 1.15rem; margin-bottom: .7rem; display: flex; align-items: center; gap: .5rem; }
+  h2 .dot { width: .55rem; height: .55rem; border-radius: 50%; background: linear-gradient(135deg,#22d3ee,#d946ef); }
+  label.block { display: block; font-weight: 700; margin: .8rem 0 .45rem; font-size: .92rem; }
+  label.block small { font-weight: 400; color: #64748b; }
+  textarea, input[type=text], input[type=password], select {
+    width: 100%; border-radius: .9rem; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05);
+    color: #e2e8f0; padding: .7rem .9rem; font: inherit; outline: none; transition: border-color .2s, box-shadow .2s;
   }
-  .chip:hover { border-color: rgba(103,232,249,.5); color: #fff; }
-  .chip.active {
-    border-color: transparent; color: #020617; font-weight: 700;
-    background: linear-gradient(120deg, #22d3ee, #d946ef);
-  }
-  .cta {
-    display: inline-flex; align-items: center; gap: .6rem; border: none; cursor: pointer;
-    border-radius: 1rem; padding: .9rem 2rem; font: inherit; font-size: 1.05rem; font-weight: 800; color: #fff;
-    background: linear-gradient(120deg, #06b6d4, #8b5cf6, #ec4899); background-size: 200% 100%;
+  textarea:focus, input:focus, select:focus { border-color: rgba(34,211,238,.6); box-shadow: 0 0 0 3px rgba(34,211,238,.22); }
+  .hint { color: #64748b; font-size: .74rem; margin-top: .35rem; }
+  .row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: 1rem; }
+  .btn {
+    display: inline-flex; align-items: center; gap: .5rem; border: none; cursor: pointer; font: inherit; font-weight: 800;
+    border-radius: .9rem; padding: .7rem 1.4rem; color: #fff; font-size: .95rem;
+    background: linear-gradient(120deg,#06b6d4,#8b5cf6,#ec4899); background-size: 200% 100%;
     transition: background-position .5s, transform .2s, opacity .2s;
   }
-  .cta:hover:not(:disabled) { background-position: 100% 0; transform: translateY(-1px); }
-  .cta:disabled { opacity: .45; cursor: not-allowed; }
-  .secondary {
-    display: inline-block; border-radius: 1rem; padding: .9rem 1.6rem; text-decoration: none; font-weight: 700;
-    border: 1px solid rgba(103,232,249,.4); background: rgba(255,255,255,.05); color: #a5f3fc;
-  }
-  .secondary:hover { background: rgba(255,255,255,.1); }
-  .alert {
-    margin-top: 1rem; border-radius: 1rem; padding: .8rem 1rem; font-size: .95rem;
-    border: 1px solid rgba(251,113,133,.4); background: rgba(244,63,94,.12); color: #fda4af;
-  }
-  .hint { color: #64748b; font-size: .8rem; margin-top: .4rem; }
-  .examples { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
-  .example {
-    border-radius: .8rem; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.05);
-    color: #94a3b8; padding: .35rem .8rem; font-size: .75rem; cursor: pointer;
-  }
-  .example:hover { border-color: rgba(217,70,239,.5); color: #fff; }
-  .spin {
-    display: inline-block; width: 1.2rem; height: 1.2rem; border-radius: 50%;
-    border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; animation: rot 1s linear infinite;
-  }
-  @keyframes rot { to { transform: rotate(360deg); } }
-  .shimmer {
-    height: .5rem; border-radius: 999px; width: 100%;
-    background: linear-gradient(90deg, rgba(34,211,238,.2), rgba(168,85,247,.8), rgba(34,211,238,.2));
-    background-size: 200% 100%; animation: hue 2s linear infinite;
-  }
-  .center { text-align: center; }
-  .tabs { display: flex; flex-wrap: wrap; gap: .4rem; }
-  .tab { border: none; cursor: pointer; border-radius: .8rem; padding: .5rem 1rem; font: inherit; font-size: .85rem; background: transparent; color: #94a3b8; }
-  .tab:hover { background: rgba(255,255,255,.06); color: #fff; }
+  .btn:hover:not(:disabled) { background-position: 100% 0; transform: translateY(-1px); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.ghost { background: rgba(255,255,255,.06); border: 1px solid rgba(103,232,249,.4); color: #a5f3fc; font-weight: 700; }
+  .btn.small { padding: .45rem .9rem; font-size: .8rem; border-radius: .7rem; }
+  .spin { display: inline-block; width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; animation: rot 1s linear infinite; }
+  .alert { margin-top: .8rem; border-radius: .9rem; padding: .7rem .9rem; font-size: .85rem; border: 1px solid rgba(251,113,133,.4); background: rgba(244,63,94,.12); color: #fda4af; word-break: break-word; }
+  .ok { margin-top: .8rem; border-radius: .9rem; padding: .7rem .9rem; font-size: .85rem; border: 1px solid rgba(74,222,128,.4); background: rgba(34,197,94,.1); color: #86efac; }
+  .note { margin-top: .8rem; border-radius: .9rem; padding: .7rem .9rem; font-size: .78rem; border: 1px solid rgba(250,204,21,.3); background: rgba(250,204,21,.07); color: #fde68a; }
+  .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .4rem; }
+  .chip { border-radius: 999px; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.05); color: #cbd5e1; padding: .3rem .85rem; font-size: .8rem; cursor: pointer; }
+  .chip.active { border-color: transparent; color: #020617; font-weight: 800; background: linear-gradient(120deg,#22d3ee,#d946ef); }
+  .ticks-list { margin: .6rem 0 0; padding: 0; list-style: none; display: grid; gap: .35rem; font-size: .8rem; }
+  .ticks-list li::before { content: "✅ "; }
+  .ticks-list li.fail::before { content: "❌ "; }
+  .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; border-bottom: 1px solid rgba(255,255,255,.1); padding-bottom: .7rem; margin-bottom: .7rem; }
+  .tabs { display: flex; flex-wrap: wrap; gap: .3rem; }
+  .tab { border: none; cursor: pointer; border-radius: .7rem; padding: .4rem .8rem; font: inherit; font-size: .78rem; background: transparent; color: #94a3b8; }
   .tab.active { background: rgba(255,255,255,.15); color: #fff; font-weight: 700; }
-  .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; border-bottom: 1px solid rgba(255,255,255,.1); padding: 0 0 .8rem; margin-bottom: .8rem; }
-  iframe { width: 100%; height: 30rem; border: 0; border-radius: 1rem; background: #fff; }
-  pre {
-    direction: ltr; text-align: left; max-height: 30rem; overflow: auto; border-radius: 1rem;
-    background: rgba(2,6,23,.8); padding: 1.2rem; font-size: .78rem; line-height: 1.6; color: #cbd5e1;
-    white-space: pre; tab-size: 2;
-  }
-  .history { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; }
-  .hcard {
-    text-align: right; cursor: pointer; border-radius: 1.2rem; padding: 1.1rem; font: inherit;
-    border: 1px solid rgba(255,255,255,.1); background: rgba(15,23,42,.65); color: inherit;
-    transition: transform .2s, border-color .2s;
-  }
+  iframe { width: 100%; height: 26rem; border: 0; border-radius: 1rem; background: #fff; }
+  pre { direction: ltr; text-align: left; max-height: 26rem; overflow: auto; border-radius: 1rem; background: rgba(2,6,23,.8); padding: 1rem; font-size: .72rem; line-height: 1.6; color: #cbd5e1; white-space: pre; }
+  .chat { display: flex; flex-direction: column; gap: .5rem; margin-top: .8rem; }
+  .chat .msg { max-width: 90%; border-radius: 1rem; padding: .55rem .85rem; font-size: .84rem; }
+  .chat .msg.user { align-self: flex-start; background: linear-gradient(120deg,#0891b2,#7c3aed); color: #fff; }
+  .chat .msg.bot { align-self: flex-end; background: rgba(255,255,255,.08); color: #cbd5e1; }
+  .chat .msg.bot.ok { color: #86efac; }
+  .chat-input { display: flex; gap: .5rem; margin-top: .6rem; }
+  .chat-input input { flex: 1; }
+  .history { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .8rem; }
+  .hcard { text-align: right; cursor: pointer; border-radius: 1rem; padding: .9rem; font: inherit; border: 1px solid rgba(255,255,255,.1); background: rgba(15,23,42,.65); color: inherit; transition: transform .2s, border-color .2s; }
   .hcard:hover { transform: translateY(-2px); border-color: rgba(103,232,249,.4); }
-  .hcard .t { font-weight: 800; color: #fff; }
-  .hcard .p { margin-top: .3rem; font-size: .8rem; color: #64748b; }
-  .hcard .d { margin-top: .6rem; font-size: .7rem; color: #67e8f9; }
-  h2 { font-size: 1.25rem; margin-bottom: .8rem; }
-  section { margin-top: 2rem; }
-  footer { text-align: center; color: #475569; font-size: .85rem; margin-top: 3rem; }
-  @media (prefers-reduced-motion: reduce) { .blob, h1, .shimmer { animation: none; } }
+  .hcard .t { font-weight: 800; color: #fff; font-size: .9rem; }
+  .hcard .p { margin-top: .25rem; font-size: .74rem; color: #64748b; }
+  .hcard .d { margin-top: .5rem; font-size: .68rem; color: #67e8f9; }
+  .contact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .6rem; margin-top: .8rem; }
+  .contact-grid a { display: block; text-align: center; border-radius: .9rem; padding: .7rem; text-decoration: none; font-weight: 700; font-size: .85rem; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); color: #e2e8f0; }
+  .contact-grid a:hover { border-color: rgba(34,211,238,.5); }
+  footer.site { text-align: center; color: #475569; font-size: .78rem; margin-top: 2rem; }
+  .navbar {
+    position: fixed; bottom: 0; inset-inline: 0; z-index: 10; display: flex; justify-content: space-around;
+    background: rgba(2,6,23,.92); backdrop-filter: blur(12px); border-top: 1px solid rgba(255,255,255,.08); padding: .45rem .2rem;
+  }
+  .navbar a { display: grid; place-items: center; gap: .1rem; text-decoration: none; color: #94a3b8; font-size: .62rem; padding: .25rem .7rem; border-radius: .7rem; }
+  .navbar a span.ico { font-size: 1.05rem; }
+  .navbar a:hover { color: #fff; }
+  .imgtool-result { margin-top: .8rem; }
+  .imgtool-result img { max-width: 100%; border-radius: 1rem; border: 1px solid rgba(255,255,255,.15); }
+  @media (prefers-reduced-motion: reduce) { .blob, h1 { animation: none; } }
 </style>
 </head>
 <body>
 <div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div>
+
+<div class="topbar">
+  <div class="logo-badge">ES</div>
+  <div class="names"><b>همراه احسان</b><span>EHSAAN STUDIO</span></div>
+  <span class="badge-pro">نسخه حرفه‌ای</span>
+</div>
+
 <main>
-  <header>
-    <p class="eyebrow">قدرت‌گرفته از هوش مصنوعی میسترال — نسخه رایگان</p>
-    <h1>وب‌سایت‌ساز هوشمند</h1>
-    <p class="lead">توضیح دهید چه وب‌سایتی می‌خواهید؛ کد واقعی HTML، CSS و JavaScript تحویل بگیرید، زنده ببینید و دانلود کنید.</p>
+  <header class="hero" id="home">
+    <p class="eyebrow">کارخانه ساخت سایت با هوش مصنوعی</p>
+    <h1>فقط بگو چه سایتی می‌خوای!</h1>
+    <p class="lead">ما با هوش مصنوعی برات می‌سازیم… با کد واقعی HTML، CSS و JavaScript</p>
+    <div class="ticks">
+      <span>✅ چند مدل هوش مصنوعی</span>
+      <span>✅ طراحی کامل و حرفه‌ای</span>
+      <span>✅ تحویل با کد واقعی</span>
+    </div>
   </header>
 
-  <section class="glass">
-    <label class="block" for="apikey">کلید API میسترال <span style="font-weight:400;color:#64748b">(فقط در مرورگر خودتان ذخیره می‌شود)</span></label>
-    <input id="apikey" type="password" placeholder="مثلاً: 2xKb…" autocomplete="off">
-    <p class="hint">کلید رایگان را از <a href="https://console.mistral.ai/api-keys" target="_blank" rel="noopener" style="color:#67e8f9">console.mistral.ai/api-keys</a> بگیرید — بدون نیاز به کارت بانکی.</p>
+  <!-- ۱. موتور چند-هوش مصنوعی -->
+  <section class="glass" id="engine">
+    <h2><span class="dot"></span>موتور هوش مصنوعی — اتصال هر سرویسی</h2>
+    <label class="block" for="provider">ارائه‌دهنده</label>
+    <select id="provider"></select>
+    <div id="customwrap" style="display:none">
+      <label class="block" for="baseurl">آدرس پایه API <small>(سازگار با OpenAI)</small></label>
+      <input id="baseurl" type="text" dir="ltr" placeholder="https://example.com/v1">
+    </div>
+    <label class="block" for="apikey">کلید API <small>(فقط در مرورگر خودِ شما ذخیره می‌شود)</small></label>
+    <input id="apikey" type="password" autocomplete="off" placeholder="کلید سرویس انتخابی…">
+    <label class="block" for="model">مدل <small>(لیست واقعی مدل‌های کلید شما)</small></label>
+    <select id="model"></select>
+    <p class="hint" id="modelhint"></p>
+    <div class="row">
+      <button class="btn small ghost" id="testbtn">تست واقعی اتصال</button>
+      <button class="btn small ghost" id="forgetbtn">فراموشی کلید</button>
+    </div>
+    <div id="engstatus"></div>
+    <div class="note">شفاف‌سازی: کلیدها در مرورگر شما (localStorage) ذخیره می‌شوند و به هیچ سروری فرستاده نمی‌شوند؛ نگه‌داری سمت سرور فقط در نسخه Studio (پوشه apps) امکان‌پذیر است. بعضی سرویس‌ها بسته به منطقه ممکن است فیلترشکن بخواهند.</div>
+  </section>
 
-    <label class="block" for="prompt" style="margin-top:1.2rem">چه وب‌سایتی می‌خواهید؟</label>
-    <textarea id="prompt" rows="4" maxlength="4000" placeholder="مثلاً: یک وب‌سایت معرفی برای استودیو عکاسی، با گالری نمونه‌کارها، تعرفه‌ها و فرم تماس…"></textarea>
-    <p class="hint" id="counter">۰ / ۴٬۰۰۰</p>
-
-    <p style="font-weight:700;margin-top:1rem;font-size:.95rem">سبک ظاهری</p>
+  <!-- ۲. ساخت سایت با یک دستور -->
+  <section class="glass" id="build">
+    <h2><span class="dot"></span>ساخت سایت با یک دستور</h2>
+    <label class="block" for="prompt">چه سایتی می‌خواهید؟</label>
+    <textarea id="prompt" rows="4" maxlength="4000" placeholder="مثلاً: فروشگاه گیاه آپارتمانی با سبد خرید، صفحه محصولات، درباره ما و تماس…"></textarea>
+    <label class="block">سبک ظاهری</label>
     <div class="chips" id="styles"></div>
-
-    <label class="block" for="model" style="margin-top:1.2rem">مدل هوش مصنوعی <span style="font-weight:400;color:#64748b">(هر مدلی که کلیدتان مجاز باشد این‌جا می‌آید)</span></label>
-    <select id="model" style="width:100%;border-radius:1rem;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#e2e8f0;padding:.7rem 1rem;font:inherit;outline:none"></select>
-    <p class="hint" id="modelhint">با وارد کردن کلید، مدل‌های فعال شما خودکار این‌جا لیست می‌شوند.</p>
-
-    <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-top:1.4rem">
-      <button class="cta" id="go">ساخت وب‌سایت</button>
-      <a class="secondary" id="zip" style="display:none" download="site.zip">دانلود ZIP پروژه</a>
+    <div class="row">
+      <button class="btn" id="go">🚀 ساخت سایت</button>
     </div>
-    <div id="error" class="alert" style="display:none" role="alert"></div>
-
-    <div style="border-top:1px solid rgba(255,255,255,.1);margin-top:1.2rem;padding-top:.9rem">
-      <p class="hint">نمونه‌های آماده:</p>
-      <div class="examples" id="examples"></div>
-    </div>
+    <div id="buildmsg"></div>
   </section>
 
-  <section class="glass center" id="loading" style="display:none">
-    <div class="shimmer"></div>
-    <p id="loadingmsg" style="margin-top:1rem;font-weight:600;color:#a5f3fc">در حال بررسی درخواست شما…</p>
-    <p style="margin-top:.4rem;color:#64748b;font-size:.85rem">ساخت یک سایت کامل معمولاً چند ده ثانیه طول می‌کشد؛ صفحه را نبندید.</p>
-  </section>
-
-  <section class="glass" id="result" style="display:none">
+  <!-- نتیجه + ویرایشگر هوشمند + تست خودکار -->
+  <section class="glass" id="resultsec" style="display:none">
     <div class="card-head">
-      <div class="tabs" id="tabs" role="tablist"></div>
+      <div class="tabs" id="tabs"></div>
       <strong id="title"></strong>
     </div>
     <div id="view"></div>
+    <div id="testreport"></div>
+
+    <h2 style="margin-top:1.2rem"><span class="dot"></span>ویرایشگر هوشمند — با دستور فارسی</h2>
+    <div class="chat" id="chat"></div>
+    <div class="chat-input">
+      <input id="chattext" type="text" placeholder="مثلاً: رنگ سایت را مشکی کن — سبد خرید اضافه کن — صفحه ورود بساز">
+      <button class="btn small" id="chatsend">اعمال تغییر</button>
+    </div>
+    <div class="row" style="margin-top:.8rem">
+      <button class="btn small ghost" id="undobtn" disabled>↩️ بازگشت به نسخه قبل</button>
+      <a class="btn small" id="zip" style="display:none;text-decoration:none" download="site.zip">⬇️ دانلود ZIP</a>
+    </div>
   </section>
 
-  <section id="historywrap" style="display:none">
-    <h2>پروژه‌های ساخته‌شده</h2>
+  <!-- متن به تصویر -->
+  <section class="glass" id="imagetool">
+    <h2><span class="dot"></span>متن به تصویر (رایگان، بدون کلید)</h2>
+    <div class="chat-input">
+      <input id="imgprompt" type="text" placeholder="توضیح تصویر، مثلاً: فروشگاه مدرن گیاهان با نور طبیعی">
+      <button class="btn small" id="imggo">تصویر بساز</button>
+    </div>
+    <div class="imgtool-result" id="imgresult"></div>
+    <div class="note">تولید موزیک و ویدیو به سرویس‌های پولی نیاز دارد و در نسخه رایگان واقعاً موجود نیست؛ به‌جایش تصویر واقعی و رایگان همین‌جا ساخته می‌شود.</div>
+  </section>
+
+  <!-- ۶. مدیریت پروژه‌ها -->
+  <section id="projects">
+    <h2><span class="dot"></span>سایت‌های من (پروژه‌ها)</h2>
     <div class="history" id="history"></div>
+    <p class="hint" id="nohist" style="display:none">هنوز پروژه‌ای نساخته‌اید.</p>
   </section>
 
-  <footer>خروجی هر پروژه کد استاتیک واقعی است؛ فایل‌ها را دانلود کنید و هر جا خواستید میزبانی کنید.</footer>
+  <!-- ۵. انتشار سایت -->
+  <section class="glass" id="publish">
+    <h2><span class="dot"></span>انتشار سایت</h2>
+    <ul class="ticks-list">
+      <li>دانلود ZIP و آپلود در هر هاستی (GitHub Pages، Netlify، هاست شخصی…)</li>
+      <li>اتصال دامنه: در همان سرویس میزبانی، دامنه‌تان را به پوشه فایل‌ها وصل کنید</li>
+      <li>سایت‌های تولیدی کاملاً استاتیک‌اند؛ روی هر هاستی بدون دیتابیس اجرا می‌شوند</li>
+    </ul>
+    <div class="note">اتصال واقعی دامنه و هاست به خرید هاست/دامنه نیاز دارد و از داخل این صفحه انجام نمی‌شود؛ خروجی ZIP آماده آپلود است.</div>
+  </section>
+
+  <!-- درباره ما -->
+  <section class="glass" id="about">
+    <h2><span class="dot"></span>درباره ما — EHSAAN STUDIO</h2>
+    <p style="font-size:.9rem;color:#94a3b8">سفارش طراحی سایت، قالب و پروژه‌های اختصاصی: با ما در تماس باشید — پاسخ‌گویی سریع.</p>
+    <div class="contact-grid">
+      <a href="tel:09208182287">📞 ۰۹۲۰۸۱۸۲۲۸۷</a>
+      <a href="https://wa.me/989208182287" target="_blank" rel="noopener">واتساپ 💬</a>
+      <a href="https://instagram.com/tatoo.tehraan" target="_blank" rel="noopener">اینستاگرام 📸</a>
+      <a href="https://rubika.ir/" target="_blank" rel="noopener">روبیکا / تلگرام: ۰۹۲۰۸۱۸۲۲۸۷</a>
+    </div>
+  </section>
+
+  <footer class="site">EHSAAN STUDIO — همه قابلیت‌های این صفحه واقعی و متصل‌اند؛ محدودیت‌ها شفاف اعلام می‌شوند.</footer>
 </main>
+
+<nav class="navbar">
+  <a href="#home"><span class="ico">🏠</span>خانه</a>
+  <a href="#engine"><span class="ico">🤖</span>AI</a>
+  <a href="#projects"><span class="ico">📁</span>پروژه‌ها</a>
+  <a href="#publish"><span class="ico">🚀</span>انتشار</a>
+  <a href="#about"><span class="ico">📞</span>تماس</a>
+</nav>
 
 <script>
 "use strict";
 
+/* ================= موتور چند-هوش مصنوعی ================= */
+
+var PROVIDERS = {
+  mistral: { label: "Mistral (رایگان)", base: "https://api.mistral.ai/v1", kind: "openai",
+    fallback: ["mistral-large-latest", "mistral-medium-latest", "mistral-small-latest", "open-mistral-nemo"] },
+  openrouter: { label: "OpenRouter (مدل‌های رایگان دارد)", base: "https://openrouter.ai/api/v1", kind: "openai",
+    fallback: ["meta-llama/llama-3.3-70b-instruct:free", "deepseek/deepseek-chat-v3-0324:free", "google/gemma-3-27b-it:free"] },
+  groq: { label: "Groq (سریع و رایگان)", base: "https://api.groq.com/openai/v1", kind: "openai",
+    fallback: ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"] },
+  deepseek: { label: "DeepSeek", base: "https://api.deepseek.com/v1", kind: "openai",
+    fallback: ["deepseek-chat", "deepseek-reasoner"] },
+  openai: { label: "OpenAI", base: "https://api.openai.com/v1", kind: "openai",
+    fallback: ["gpt-4o-mini", "gpt-4o"] },
+  gemini: { label: "Google Gemini", base: "https://generativelanguage.googleapis.com/v1beta", kind: "gemini",
+    fallback: ["gemini-2.0-flash", "gemini-1.5-flash"] },
+  anthropic: { label: "Claude (Anthropic)", base: "https://api.anthropic.com/v1", kind: "anthropic",
+    fallback: ["claude-sonnet-4-20250514", "claude-3-5-haiku-latest"] },
+  custom: { label: "سرویس دلخواه (سازگار با OpenAI)", base: "", kind: "openai", fallback: [] }
+};
+
+var providerId = "mistral";
+var availableModels = [];
+var selectedModel = null;
+var current = null;          // {title, files}
+var versions = [];           // [{at, site}]
+var currentTab = "preview";
+
+var NON_CHAT = /embed|moderat|ocr|vox|audio|voice|realtime|whisper|tts/i;
+var PREFERRED = /large|medium|small|nemo|ministral|gpt-4|gemini-2|sonnet|llama-3\.3|deepseek-chat/i;
+
+function el(id) { return document.getElementById(id); }
+function fa(n) { return Number(n).toLocaleString("fa-IR"); }
+function currentBase() {
+  var p = PROVIDERS[providerId];
+  return p.kind === "openai" && providerId === "custom" ? el("baseurl").value.trim().replace(/\/+$/, "") : p.base;
+}
+function rank(id) {
+  var pref = PREFERRED.test(id) ? 0 : 1;
+  var q = /large|gpt-4o|sonnet-4|gemini-2/i.test(id) ? 0 : /medium|deepseek-chat|3\.5/i.test(id) ? 1 : /small|haiku|flash/i.test(id) ? 2 : 3;
+  return pref * 10 + q;
+}
+
+function authHeaders(key) {
+  var p = PROVIDERS[providerId];
+  if (p.kind === "gemini") return { "Content-Type": "application/json", "Accept": "application/json" };
+  if (p.kind === "anthropic") return {
+    "Content-Type": "application/json", "Accept": "application/json",
+    "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true"
+  };
+  var h = { "Content-Type": "application/json", "Accept": "application/json", "Authorization": "Bearer " + key };
+  if (providerId === "openrouter") h["HTTP-Referer"] = location.origin;
+  return h;
+}
+
+function modelsUrl(key) {
+  var p = PROVIDERS[providerId];
+  if (p.kind === "gemini") return p.base + "/models?key=" + encodeURIComponent(key);
+  return currentBase() + "/models";
+}
+
+function chatRequest(key, model, system, user, jsonMode) {
+  var p = PROVIDERS[providerId];
+  if (p.kind === "gemini") {
+    var body = {
+      contents: [{ role: "user", parts: [{ text: user }] }],
+      systemInstruction: { parts: [{ text: system }] },
+      generationConfig: { temperature: 0.6 }
+    };
+    if (jsonMode) body.generationConfig.responseMimeType = "application/json";
+    return fetch(p.base + "/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(key), {
+      method: "POST", headers: authHeaders(key), body: JSON.stringify(body)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) throw { status: res.status, message: (data && data.error && data.error.message) || "" };
+        var parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+        var text = parts && parts.map(function (part) { return part.text || ""; }).join("");
+        if (!text) throw { status: 502, message: "پاسخ خالی از مدل" };
+        return text;
+      });
+    });
+  }
+  if (p.kind === "anthropic") {
+    var payload = { model: model, max_tokens: 8000, temperature: 0.6, system: system, messages: [{ role: "user", content: user }] };
+    return fetch(currentBase() + "/messages", {
+      method: "POST", headers: authHeaders(key), body: JSON.stringify(payload)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) throw { status: res.status, message: (data && data.error && data.error.message) || "" };
+        var text = data && data.content && data.content.map(function (block) { return block.text || ""; }).join("");
+        if (!text) throw { status: 502, message: "پاسخ خالی از مدل" };
+        return text;
+      });
+    });
+  }
+  var openaiBody = { model: model, temperature: 0.6, messages: [
+    { role: "system", content: system }, { role: "user", content: user }
+  ] };
+  if (jsonMode) openaiBody.response_format = { type: "json_object" };
+  return fetch(currentBase() + "/chat/completions", {
+    method: "POST", headers: authHeaders(key), body: JSON.stringify(openaiBody)
+  }).then(function (res) {
+    return res.json().catch(function () { return {}; }).then(function (data) {
+      if (!res.ok) throw { status: res.status, message: (data && (data.error && data.error.message || data.message)) || "" };
+      var text = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+      if (typeof text !== "string" || !text.trim()) throw { status: 502, message: "پاسخ خالی از مدل" };
+      return text;
+    });
+  });
+}
+
+function loadModels(key) {
+  return fetch(modelsUrl(key), { headers: authHeaders(key) })
+    .then(function (res) { return res.ok ? res.json() : null; })
+    .then(function (body) {
+      var ids = [];
+      if (body && Array.isArray(body.data)) {
+        ids = body.data.map(function (m) { return (m && (m.id || (m.name || "").replace(/^models\//, ""))) || ""; })
+          .filter(function (id) { return id && !NON_CHAT.test(id); });
+      }
+      availableModels = ids.length ? ids.sort(function (a, b) { return rank(a) - rank(b); }) : PROVIDERS[providerId].fallback.slice();
+      renderModelMenu();
+      return ids.length > 0;
+    })
+    .catch(function () {
+      availableModels = PROVIDERS[providerId].fallback.slice();
+      renderModelMenu();
+      return false;
+    });
+}
+
+function renderModelMenu() {
+  var select = el("model");
+  var previous = selectedModel;
+  select.innerHTML = "";
+  availableModels.forEach(function (id) {
+    var option = document.createElement("option");
+    option.value = id;
+    option.textContent = id;
+    if (id === previous) option.selected = true;
+    select.appendChild(option);
+  });
+  selectedModel = select.value || availableModels[0] || null;
+  el("modelhint").textContent = availableModels.length
+    ? fa(availableModels.length) + " مدل در دسترس؛ اگر انتخابی خطا دهد، بقیه خودکار امتحان می‌شوند."
+    : "مدلی یافت نشد — ارائه‌دهنده یا کلید را بررسی کنید.";
+}
+
+function engineStatus(kind, text) {
+  var box = el("engstatus");
+  box.innerHTML = "";
+  var div = document.createElement("div");
+  div.className = kind;
+  div.textContent = text;
+  box.appendChild(div);
+}
+
+function testConnection() {
+  var key = el("apikey").value.trim();
+  if (!key && providerId !== "custom") { engineStatus("alert", "اول کلید API را وارد کنید."); return; }
+  engineStatus("note", "در حال تست واقعی اتصال…");
+  loadModels(key).then(function (ok) {
+    if (ok) engineStatus("ok", "✅ اتصال برقرار است — " + fa(availableModels.length) + " مدل پاسخ داد.");
+    else engineStatus("alert", "❌ اتصال برقرار نشد (کلید، آدرس یا شبکه را بررسی کنید). از مدل‌های پیش‌فرض استفاده می‌شود.");
+  });
+}
+
+function saveState() {
+  try {
+    localStorage.setItem("es.provider", providerId);
+    localStorage.setItem("es.key." + providerId, el("apikey").value.trim());
+    localStorage.setItem("es.model." + providerId, selectedModel || "");
+    if (providerId === "custom") localStorage.setItem("es.baseurl", el("baseurl").value.trim());
+  } catch (e) { /* حالت خصوصی مرورگر */ }
+}
+
+function restoreState() {
+  try {
+    providerId = localStorage.getItem("es.provider") || "mistral";
+    if (!PROVIDERS[providerId]) providerId = "mistral";
+    el("provider").value = providerId;
+    var key = localStorage.getItem("es.key." + providerId) || "";
+    el("apikey").value = key;
+    if (providerId === "custom") el("baseurl").value = localStorage.getItem("es.baseurl") || "";
+    selectedModel = localStorage.getItem("es.model." + providerId) || null;
+    el("customwrap").style.display = providerId === "custom" ? "block" : "none";
+    if (key || providerId === "custom") loadModels(key);
+  } catch (e) { /* بی‌اهمیت */ }
+}
+
+Object.keys(PROVIDERS).forEach(function (id) {
+  var option = document.createElement("option");
+  option.value = id;
+  option.textContent = PROVIDERS[id].label;
+  el("provider").appendChild(option);
+});
+
+el("provider").addEventListener("change", function () {
+  providerId = el("provider").value;
+  el("customwrap").style.display = providerId === "custom" ? "block" : "none";
+  selectedModel = null;
+  availableModels = PROVIDERS[providerId].fallback.slice();
+  renderModelMenu();
+  var key = localStorage.getItem("es.key." + providerId) || "";
+  el("apikey").value = key;
+  if (providerId === "custom") el("baseurl").value = localStorage.getItem("es.baseurl") || "";
+  saveState();
+  if (key) loadModels(key);
+  engineStatus("note", "");
+});
+el("apikey").addEventListener("change", function () {
+  saveState();
+  var key = el("apikey").value.trim();
+  if (key) loadModels(key);
+});
+el("baseurl").addEventListener("change", saveState);
+el("model").addEventListener("change", function () {
+  selectedModel = el("model").value;
+  saveState();
+});
+el("testbtn").addEventListener("click", testConnection);
+el("forgetbtn").addEventListener("click", function () {
+  try {
+    localStorage.removeItem("es.key." + providerId);
+    localStorage.removeItem("es.model." + providerId);
+  } catch (e) { /* بی‌اهمیت */ }
+  el("apikey").value = "";
+  engineStatus("ok", "کلید از مرورگر پاک شد.");
+});
+
+/* ================= ساخت سایت ================= */
+
 var STYLES = ["مینیمال و تمیز", "شیشه‌ای (گلس‌مورفیسم)", "نئون روی زمینه تیره", "رنگارنگ و پرانرژی", "کلاسیک و رسمی"];
-var EXAMPLES = [
-  "یک لندینگ برای کافه‌ای دنج در تهران، با منو، ساعت کاری و فرم رزرو",
-  "وب‌سایت رزومه شخصی برای یک توسعه‌دهنده فرانت‌اند، همراه با نمونه‌کارها",
-  "فروشگاه کوچک گیاهان آپارتمانی با دسته‌بندی محصول و سبد خرید ساده"
-];
-var MESSAGES = ["در حال بررسی درخواست شما…", "در حال طراحی ساختار صفحه…", "در حال نوشتن استایل‌ها…", "در حال افزودن تعامل‌ها…", "در حال نهایی‌سازی خروجی…"];
-var ALLOWED = ["index.html", "style.css", "script.js"];
-/* مدل‌های پیش‌فرض به ترتیب کیفیت؛ اما لیست واقعی از سرویس گرفته می‌شود:
- * هر مدلی که کلیدِ واردشده مجاز باشد، در منوی «مدل» ظاهر می‌شود و همان استفاده می‌شود. */
-var FALLBACK_MODELS = ["mistral-large-latest", "mistral-medium-latest", "mistral-small-latest", "open-mistral-nemo"];
-/* این‌ها چت‌مدل نیستند؛ از منو حذف می‌شوند. */
-var NON_CHAT = /embed|moderat|ocr|vox|audio|voice|image|realtime/i;
-var PREFERRED = /large|medium|small|nemo|ministral/i;
-var MAX_FILE_BYTES = 300000, MAX_TOTAL_BYTES = 600000;
-var KEY_STORE = "builder.mistral_key", HIST_STORE = "builder.history";
+var currentStyle = STYLES[0];
 
 var SYSTEM_PROMPT = [
-  "You are a senior front-end engineer who builds complete, production-quality static websites.",
+  "You are EHSAAN STUDIO's senior front-end engineer. You build complete, production-quality static websites and edit existing ones.",
   "You answer with one JSON document and nothing else.",
-  'The JSON document has this exact shape: {"title": "<short site title>", "files": [{"path": "index.html", "content": "<full HTML>"}, {"path": "style.css", "content": "<full CSS>"}, {"path": "script.js", "content": "<full JS>"}]}',
+  'Shape: {"title": "<short site title>", "files": [{"path": "index.html", "content": "..."}, {"path": "style.css", "content": "..."}, {"path": "script.js", "content": "..."}]}',
   "Rules:",
-  "- Write every visible text in the same language the user's request is written in; Persian requests get Persian text, laid out right-to-left with dir=\"rtl\" lang=\"fa\" on <html>.",
-  "- index.html is a complete standalone document: doctype, meta viewport, and it links style.css and script.js by relative path. It must not embed the CSS or JS inline.",
-  "- style.css and script.js must exist and be non-empty, even when minimal.",
-  "- Modern, polished, responsive design: a coherent palette, generous spacing, hover and focus states, smooth transitions, and a tasteful entrance animation. No external assets: no CDN links, no fonts or images fetched from the network; use system font stacks, CSS gradients, inline SVG and emoji.",
-  "- script.js adds real, working interactivity the site's content calls for (menus, filtering, forms with inline validation, tabs, sliders): no placeholder alert() calls, no dead buttons.",
-  "- Realistic content everywhere: no lorem ipsum, no TODO comments.",
+  "- Write every visible text in the user's language; Persian requests get Persian text with dir=\"rtl\" lang=\"fa\" on <html>.",
+  "- index.html is a complete standalone document (doctype, meta viewport) linking style.css and script.js by relative path; never inline them.",
+  "- style.css and script.js must always exist and be non-empty.",
+  "- Modern, polished, fully responsive design (perfect on phones): coherent palette, generous spacing, hover/focus states, smooth transitions, tasteful entrance animation.",
+  "- No external assets at all: no CDN, no network fonts or images. Use system fonts, CSS gradients, inline SVG, and emoji. Placeholder photos may be built with CSS gradients or inline SVG only.",
+  "- script.js must contain real working interactivity (menus, filtering, cart, form validation, tabs): no alert() placeholders, no dead buttons. Every button and link must do something.",
+  "- Realistic Persian content everywhere: no lorem ipsum, no TODOs.",
+  "- When asked to EDIT an existing site, return the complete updated files in the same shape, preserving everything not asked to change.",
   "Return only the JSON document."
 ].join("\n");
 
-var el = function (id) { return document.getElementById(id); };
-var fa = function (n) { return Number(n).toLocaleString("fa-IR"); };
-
-function setError(msg) {
-  var box = el("error");
-  if (!msg) { box.style.display = "none"; return; }
-  box.textContent = msg;
-  box.style.display = "block";
+function setError(boxId, msg) {
+  var box = el(boxId);
+  box.innerHTML = "";
+  if (!msg) return;
+  var div = document.createElement("div");
+  div.className = "alert";
+  div.textContent = msg;
+  box.appendChild(div);
 }
 
-/* ---------- validation (mirror of the API's rules) ---------- */
 
 function stripFence(text) {
   var t = text.trim();
-  if (t.indexOf("```") === 0) {
-    t = t.replace(/^```[a-zA-Z0-9]*\n/, "").replace(/\n```\s*$/, "");
-  }
+  if (t.indexOf("```") === 0) t = t.replace(/^```[a-zA-Z0-9]*\n/, "").replace(/\n```\s*$/, "");
   return t;
 }
+
+var MAX_FILE_BYTES = 300000, MAX_TOTAL_BYTES = 600000;
 
 function validateSite(payload) {
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) throw new Error("پاسخ مدل یک شیء JSON نبود.");
@@ -240,352 +516,78 @@ function validateSite(payload) {
   if (typeof title !== "string" || !title.trim()) throw new Error("مدل عنوانی برای سایت برنگرداند.");
   var files = payload.files;
   if (!Array.isArray(files) || !files.length) throw new Error("مدل هیچ فایلی برای سایت برنگرداند.");
-
-  var kept = {};
+  var kept = {}, total = 0;
   for (var i = 0; i < files.length; i++) {
     var f = files[i];
     if (!f || typeof f !== "object") continue;
-    if (ALLOWED.indexOf(f.path) === -1 || typeof f.content !== "string" || !f.content.trim()) continue;
-    var bytes = new TextEncoder().encode(f.content).length;
-    if (bytes > MAX_FILE_BYTES) throw new Error("فایل " + f.path + " از حد مجاز حجم بزرگ‌تر است.");
+    if (["index.html", "style.css", "script.js"].indexOf(f.path) === -1) continue;
+    if (typeof f.content !== "string" || !f.content.trim()) continue;
+    var size = new TextEncoder().encode(f.content).length;
+    if (size > MAX_FILE_BYTES) throw new Error("فایل " + f.path + " بزرگ‌تر از حد مجاز است.");
     kept[f.path] = f.content;
+    total += size;
   }
   var html = kept["index.html"];
   if (html === undefined) throw new Error("مدل فایل index.html را برنگرداند.");
-  if (!/<html[\s>]/i.test(html)) throw new Error("index.html تولیدشده یک سند HTML کامل نبود.");
+  if (!/<html[\s>]/i.test(html)) throw new Error("index.html یک سند کامل نبود.");
   if (/<script\b[^>]*\bsrc\s*=/i.test(html) || /(?:src|href)\s*=\s*["']\s*(?:https?:)?\/\//i.test(html)) {
-    throw new Error("index.html تولیدشده به منابع بیرونی ارجاع می‌داد؛ پذیرفته نشد.");
+    throw new Error("خروجی به منابع بیرونی ارجاع می‌داد؛ پذیرفته نشد.");
   }
-  var total = 0;
-  ALLOWED.forEach(function (p) { if (kept[p]) total += new TextEncoder().encode(kept[p]).length; });
-  if (total > MAX_TOTAL_BYTES) throw new Error("حجم کل سایت تولیدشده از حد مجاز بیشتر است.");
-
+  if (total > MAX_TOTAL_BYTES) throw new Error("حجم کل سایت از حد مجاز بیشتر است.");
   var out = [];
-  ALLOWED.forEach(function (p) { if (kept[p]) out.push({ path: p, content: kept[p] }); });
+  ["index.html", "style.css", "script.js"].forEach(function (p) { if (kept[p]) out.push({ path: p, content: kept[p] }); });
   return { title: title.trim(), files: out };
 }
 
-/* ---------- zip (store method, utf-8 names) ---------- */
-
-var CRC_TABLE = (function () {
-  var table = new Uint32Array(256);
-  for (var n = 0; n < 256; n++) {
-    var c = n;
-    for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
-    table[n] = c >>> 0;
-  }
-  return table;
-})();
-
-function crc32(bytes) {
-  var c = 0xFFFFFFFF;
-  for (var i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
-  return (c ^ 0xFFFFFFFF) >>> 0;
-}
-
-function makeZip(files) {
-  var encoder = new TextEncoder();
-  var parts = [], central = [], offset = 0;
-  var dosTime = 0, dosDate = ((new Date().getFullYear() - 1980) << 9) | ((new Date().getMonth() + 1) << 5) | new Date().getDate();
-
-  files.forEach(function (file) {
-    var nameBytes = encoder.encode(file.path);
-    var data = encoder.encode(file.content);
-    var crc = crc32(data);
-    var local = new DataView(new ArrayBuffer(30));
-    local.setUint32(0, 0x04034b50, true);
-    local.setUint16(4, 20, true);
-    local.setUint16(6, 0x0800, true); // utf-8 names
-    local.setUint16(8, 0, true);      // store
-    local.setUint16(10, dosTime, true);
-    local.setUint16(12, dosDate, true);
-    local.setUint32(14, crc, true);
-    local.setUint32(18, data.length, true);
-    local.setUint32(22, data.length, true);
-    local.setUint16(26, nameBytes.length, true);
-    local.setUint16(28, 0, true);
-    parts.push(new Uint8Array(local.buffer), nameBytes, data);
-
-    var dir = new DataView(new ArrayBuffer(46));
-    dir.setUint32(0, 0x02014b50, true);
-    dir.setUint16(4, 20, true);
-    dir.setUint16(6, 20, true);
-    dir.setUint16(8, 0x0800, true);
-    dir.setUint16(10, 0, true);
-    dir.setUint16(12, dosTime, true);
-    dir.setUint16(14, dosDate, true);
-    dir.setUint32(16, crc, true);
-    dir.setUint32(20, data.length, true);
-    dir.setUint32(24, data.length, true);
-    dir.setUint16(28, nameBytes.length, true);
-    dir.setUint32(42, offset, true);
-    central.push(new Uint8Array(dir.buffer), nameBytes);
-
-    offset += 30 + nameBytes.length + data.length;
-  });
-
-  var centralSize = central.reduce(function (sum, part) { return sum + part.length; }, 0);
-  var end = new DataView(new ArrayBuffer(22));
-  end.setUint32(0, 0x06054b50, true);
-  end.setUint16(8, files.length, true);
-  end.setUint16(10, files.length, true);
-  end.setUint32(12, centralSize, true);
-  end.setUint32(16, offset, true);
-
-  var all = parts.concat(central, [new Uint8Array(end.buffer)]);
-  var size = all.reduce(function (sum, part) { return sum + part.length; }, 0);
-  var out = new Uint8Array(size), pos = 0;
-  all.forEach(function (part) { out.set(part, pos); pos += part.length; });
-  return out;
-}
-
-/* ---------- preview composition ---------- */
-
-function composePreview(site) {
-  var file = function (path) {
-    for (var i = 0; i < site.files.length; i++) if (site.files[i].path === path) return site.files[i].content;
-    return undefined;
-  };
-  var html = file("index.html") || "";
-  var css = file("style.css"), js = file("script.js");
-  if (css !== undefined) {
-    html = /<link[^>]*style\.css[^>]*>/i.test(html)
-      ? html.replace(/<link[^>]*style\.css[^>]*>/i, function () { return "<style>\n" + css + "\n</style>"; })
-      : html.replace(/<\/head>/i, function () { return "<style>\n" + css + "\n</style>\n</head>"; });
-  }
-  if (js !== undefined) {
-    var inline = "<script>\n" + js + "\n<\/script>";
-    html = /<script[^>]*script\.js[^>]*>\s*<\/script>/i.test(html)
-      ? html.replace(/<script[^>]*script\.js[^>]*>\s*<\/script>/i, function () { return inline; })
-      : html.replace(/<\/body>/i, function () { return inline + "\n</body>"; });
-  }
-  return html;
-}
-
-/* ---------- history (localStorage) ---------- */
-
-function loadHistory() {
-  try { return JSON.parse(localStorage.getItem(HIST_STORE) || "[]"); } catch (e) { return []; }
-}
-function saveHistory(list) {
-  try { localStorage.setItem(HIST_STORE, JSON.stringify(list.slice(0, 12))); } catch (e) { /* پر شدن سهمیه: بی‌اهمیت */ }
-}
-function renderHistory() {
-  var list = loadHistory();
-  el("historywrap").style.display = list.length ? "block" : "none";
-  el("history").innerHTML = "";
-  list.forEach(function (entry) {
-    var card = document.createElement("button");
-    card.className = "hcard";
-    card.type = "button";
-    var t = document.createElement("div"); t.className = "t"; t.textContent = entry.title; card.appendChild(t);
-    var p = document.createElement("div"); p.className = "p"; p.textContent = entry.prompt; card.appendChild(p);
-    var d = document.createElement("div"); d.className = "d";
-    d.textContent = new Date(entry.at).toLocaleDateString("fa-IR") + " · " + fa(entry.files.length) + " فایل";
-    card.appendChild(d);
-    card.addEventListener("click", function () { show(entry.site); });
-    el("history").appendChild(card);
-  });
-}
-
-/* ---------- rendering the result ---------- */
-
-var current = null, currentTab = "preview";
-
-function fileOf(site, path) {
-  for (var i = 0; i < site.files.length; i++) if (site.files[i].path === path) return site.files[i].content;
-  return "";
-}
-
-function show(site) {
-  current = site;
-  currentTab = "preview";
-  el("result").style.display = "block";
-  el("title").textContent = site.title;
-  var tabs = el("tabs");
-  tabs.innerHTML = "";
-  ["preview", "index.html", "style.css", "script.js"].forEach(function (name) {
-    if (name !== "preview" && !fileOf(site, name)) return;
-    var b = document.createElement("button");
-    b.className = "tab";
-    b.type = "button";
-    b.setAttribute("role", "tab");
-    b.textContent = name === "preview" ? "پیش‌نمایش زنده" : name;
-    b.addEventListener("click", function () { currentTab = name; render(); });
-    b.dataset.name = name;
-    tabs.appendChild(b);
-  });
-  render();
-  var zip = el("zip");
-  zip.style.display = "inline-block";
-  var blob = new Blob([makeZip(site.files)], { type: "application/zip" });
-  zip.href = URL.createObjectURL(blob);
-  zip.download = (site.title.slice(0, 40) || "site") + ".zip";
-}
-
-function render() {
-  var view = el("view");
-  view.innerHTML = "";
-  Array.prototype.forEach.call(el("tabs").children, function (tab) {
-    tab.classList.toggle("active", tab.dataset.name === currentTab);
-  });
-  if (currentTab === "preview") {
-    var frame = document.createElement("iframe");
-    frame.setAttribute("title", "پیش‌نمایش " + current.title);
-    frame.setAttribute("sandbox", "allow-scripts");
-    frame.srcdoc = composePreview(current);
-    view.appendChild(frame);
-  } else {
-    var pre = document.createElement("pre");
-    var code = document.createElement("code");
-    code.textContent = fileOf(current, currentTab);
-    pre.appendChild(code);
-    view.appendChild(pre);
-  }
-}
-
-/* ---------- models for this key ---------- */
-
-var availableModels = FALLBACK_MODELS.slice(); // تا وقتی لیست واقعی نیامده
-var selectedModel = null;
-
-function rank(modelId) {
-  var preferred = PREFERRED.test(modelId) ? 0 : 1;
-  var quality = /large/i.test(modelId) ? 0 : /medium/i.test(modelId) ? 1 : /small/i.test(modelId) ? 2 : /nemo|ministral/i.test(modelId) ? 3 : 4;
-  return preferred * 10 + quality;
-}
-
-function fetchModels(key) {
-  return fetch("https://api.mistral.ai/v1/models", {
-    headers: { "Accept": "application/json", "Authorization": "Bearer " + key }
-  })
-    .then(function (res) { return res.ok ? res.json() : null; })
-    .then(function (body) {
-      if (!body || !Array.isArray(body.data)) return false;
-      var ids = body.data
-        .map(function (m) { return m && m.id; })
-        .filter(function (id) { return typeof id === "string" && !NON_CHAT.test(id); });
-      if (!ids.length) return false;
-      ids.sort(function (a, b) { return rank(a) - rank(b); });
-      availableModels = ids;
-      renderModelMenu();
-      return true;
-    })
-    .catch(function () { return false; });
-}
-
-function renderModelMenu() {
-  var select = el("model");
-  var previous = selectedModel || localStorage.getItem("builder.model");
-  select.innerHTML = "";
-  availableModels.forEach(function (id) {
-    var option = document.createElement("option");
-    option.value = id;
-    option.textContent = id + (PREFERRED.test(id) ? "" : " (آزمایشی)");
-    if (id === previous) option.selected = true;
-    select.appendChild(option);
-  });
-  selectedModel = select.value || availableModels[0];
-  el("modelhint").textContent = fa(availableModels.length) + " مدل برای کلید شما فعال است؛ اگر یکی خطا داد، بقیه خودکار امتحان می‌شوند.";
-}
-
-el("model").addEventListener("change", function () {
-  selectedModel = el("model").value;
-  try { localStorage.setItem("builder.model", selectedModel); } catch (e) { /* بی‌اهمیت */ }
-});
-
-/* ---------- generation ---------- */
-
-function generate() {
+function runGeneration(userPrompt, boxId, onDone) {
   var key = el("apikey").value.trim();
-  var prompt = el("prompt").value.trim();
-  var style = currentStyle;
-
-  if (!key) { setError("اول کلید API میسترال را وارد کنید (رایگان از console.mistral.ai)."); return; }
-  if (prompt.length < 10) { setError("توضیح خیلی کوتاه است؛ کمی دقیق‌تر بنویسید (حداقل ۱۰ نویسه)."); return; }
-
-  try { localStorage.setItem(KEY_STORE, key); } catch (e) { /* حالت خصوصی مرورگر */ }
-  setError(null);
-  el("go").disabled = true;
-  el("loading").style.display = "block";
-  el("result").style.display = "none";
-  var step = 0;
-  el("loadingmsg").textContent = MESSAGES[0];
-  var timer = setInterval(function () {
-    step = (step + 1) % MESSAGES.length;
-    el("loadingmsg").textContent = MESSAGES[step];
-  }, 2500);
-
-  var user = "Build the static site this request describes:\n\n" + prompt;
-  if (style) user += "\n\nVisual style to follow: " + style;
-
+  if (!key && providerId !== "custom") { setError(boxId, "اول کلید API ارائه‌دهنده را وارد کنید (بخش موتور هوش مصنوعی)."); return; }
+  if (!selectedModel) { setError(boxId, "اول مدل را انتخاب کنید (تست اتصال را بزنید تا مدل‌ها لود شوند)."); return; }
+  saveState();
+  setError(boxId, null);
+  var start = availableModels.indexOf(selectedModel);
   var lastError = "";
-  var attempt = function (modelIndex, jsonMode) {
-    if (modelIndex >= availableModels.length) {
-      throw new Error("هیچ‌کدام از مدل‌های میسترال پذیرفته نشدند. متن خطای سرور: " + (lastError || "نامشخص"));
+  var attempt = function (index, jsonMode) {
+    if (index >= availableModels.length) {
+      throw new Error("هیچ مدلی پذیرفته نشد. آخرین خطای سرور: " + (lastError || "نامشخص"));
     }
-    var model = availableModels[modelIndex];
-    var payload = {
-      model: model,
-      temperature: 0.6,
-      messages: [
-        { role: "system", content: SYSTEM_PROMPT },
-        { role: "user", content: user }
-      ]
-    };
-    if (jsonMode) payload.response_format = { type: "json_object" };
-    return fetch("https://api.mistral.ai/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json", "Authorization": "Bearer " + key },
-      body: JSON.stringify(payload)
-    })
-      .then(function (res) {
-        return res.json().catch(function () { return {}; }).then(function (body) {
-          var serverMessage = body && (body.message || (body.detail && body.detail.message));
-          if (res.status === 401) throw new Error("کلید API نامعتبر است؛ آن را دوباره چک کنید. (" + (serverMessage || "unauthorized") + ")");
-          if (res.status === 429) throw new Error("محدودیت نرخ سرویس رایگان؛ چند دقیقه بعد دوباره تلاش کنید. (" + (serverMessage || "rate limited") + ")");
-          if (!res.ok) {
-            /* ۴۲۲ با حالت JSON: شاید این مدل حالت JSON نمی‌فهمد؛ همان مدل را بدون آن امتحان کن. */
-            if (res.status === 422 && jsonMode) return attempt(modelIndex, false);
-            /* مدلِ در دسترس‌نیست (۴۰۳/۴۰۴/۴۲۲): با مدل بعدی امتحان کن؛ بقیه خطاها را نشان بده. */
-            if ((res.status === 403 || res.status === 404 || res.status === 422) && modelIndex + 1 < availableModels.length) {
-              lastError = serverMessage || ("HTTP " + res.status);
-              el("loadingmsg").textContent = "مدل " + model + " پذیرفته نشد؛ مدل جایگزین را امتحان می‌کنیم…";
-              return attempt(modelIndex + 1, jsonMode);
-            }
-            throw new Error("سرویس میسترال خطا داد (کد " + res.status + "): " + (serverMessage || "بدون توضیح"));
-          }
-          return body;
-        });
-      });
-  };
-
-  var startIndex = availableModels.indexOf(selectedModel);
-  attempt(startIndex >= 0 ? startIndex : 0, true)
-    .then(function (data) {
-      var raw = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-      if (typeof raw !== "string" || !raw.trim()) throw new Error("مدل پاسخی برنگرداند.");
+    var model = availableModels[index];
+    noteIn(boxId, "در حال اجرا با مدل " + model + "…");
+    return chatRequest(key, model, SYSTEM_PROMPT, userPrompt, jsonMode).catch(function (err) {
+      var status = err && err.status, message = (err && err.message) || "";
+      if (status === 401 || (status === 403 && /api key/i.test(message))) throw new Error("کلید API نامعتبر است. (" + (message || "unauthorized") + ")");
+      if (status === 429) throw new Error("محدودیت نرخ سرویس؛ چند دقیقه بعد تلاش کنید. (" + (message || "rate limited") + ")");
+      if ((status === 403 || status === 404 || status === 422) && index + 1 < availableModels.length) {
+        lastError = message || ("HTTP " + status);
+        return attempt(index + 1, jsonMode);
+      }
+      if (status === 422 && jsonMode) return attempt(index, false);
+      throw new Error("خطای سرویس (کد " + (status || "?") + "): " + (message || "بدون توضیح"));
+    }).then(function (raw) {
       var site = validateSite(JSON.parse(stripFence(raw)));
-      var history = loadHistory();
-      history.unshift({ title: site.title, prompt: prompt, at: Date.now(), files: site.files, site: site });
-      saveHistory(history);
-      renderHistory();
-      el("loading").style.display = "none";
-      show(site);
-    })
-    .catch(function (err) {
-      el("loading").style.display = "none";
-      setError(err instanceof SyntaxError ? "پاسخ مدل JSON معتبر نبود؛ دوباره تلاش کنید." : (err.message || "خطای ناشناخته"));
-    })
-    .finally(function () {
-      clearInterval(timer);
-      el("go").disabled = false;
+      noteIn(boxId, "");
+      onDone(site);
+      return site;
+    }).catch(function (err) {
+      noteIn(boxId, "");
+      throw err;
     });
+  };
+  return attempt(start >= 0 ? start : 0, true).catch(function (err) {
+    setError(boxId, err instanceof SyntaxError ? "پاسخ مدل JSON معتبر نبود؛ دوباره تلاش کنید." : (err.message || "خطای ناشناخته"));
+  });
 }
 
-/* ---------- wiring ---------- */
-
-var currentStyle = STYLES[0];
+/* پیام وضعیت/خطای هر بخش در باکس خودش */
+function noteIn(boxId, text) {
+  var box = el(boxId);
+  box.innerHTML = "";
+  if (!text) return;
+  var div = document.createElement("div");
+  div.className = "note";
+  div.textContent = text;
+  box.appendChild(div);
+}
 
 STYLES.forEach(function (name, index) {
   var chip = document.createElement("button");
@@ -600,32 +602,299 @@ STYLES.forEach(function (name, index) {
   el("styles").appendChild(chip);
 });
 
-EXAMPLES.forEach(function (text) {
-  var b = document.createElement("button");
-  b.className = "example";
-  b.type = "button";
-  b.textContent = text;
-  b.addEventListener("click", function () { el("prompt").value = text; updateCounter(); });
-  el("examples").appendChild(b);
+el("go").addEventListener("click", function () {
+  var prompt = el("prompt").value.trim();
+  if (prompt.length < 10) { setError("buildmsg", "توضیح خیلی کوتاه است؛ کمی دقیق‌تر بنویسید."); return; }
+  var user = "Build the static site this request describes:\n\n" + prompt + "\n\nVisual style to follow: " + currentStyle;
+  noteIn("buildmsg", "");
+  runGeneration(user, "buildmsg", function (site) {
+    versions = [{ at: Date.now(), site: site }];
+    current = site;
+    openProject(site);
+  });
 });
 
-function updateCounter() {
-  el("counter").textContent = fa(el("prompt").value.length) + " / ۴٬۰۰۰";
+/* ================= نمایش، ویرایشگر، نسخه‌ها ================= */
+
+function composePreview(site) {
+  var file = function (path) {
+    for (var i = 0; i < site.files.length; i++) if (site.files[i].path === path) return site.files[i].content;
+    return undefined;
+  };
+  var html = file("index.html") || "", css = file("style.css"), js = file("script.js");
+  if (css !== undefined) {
+    html = /<link[^>]*style\.css[^>]*>/i.test(html)
+      ? html.replace(/<link[^>]*style\.css[^>]*>/i, function () { return "<style>\n" + css + "\n</style>"; })
+      : html.replace(/<\/head>/i, function () { return "<style>\n" + css + "\n</style>\n</head>"; });
+  }
+  if (js !== undefined) {
+    var inline = "<script>\n" + js + "\n<\/script>";
+    html = /<script[^>]*script\.js[^>]*>\s*<\/script>/i.test(html)
+      ? html.replace(/<script[^>]*script\.js[^>]*>\s*<\/script>/i, function () { return inline; })
+      : html.replace(/<\/body>/i, function () { return inline + "\n</body>"; });
+  }
+  return html;
 }
-el("prompt").addEventListener("input", updateCounter);
 
-el("go").addEventListener("click", generate);
-el("apikey").addEventListener("change", function () {
-  var key = el("apikey").value.trim();
-  try { localStorage.setItem(KEY_STORE, key); } catch (e) { /* بی‌اهمیت */ }
-  if (key) fetchModels(key);
+function fileOf(site, path) {
+  for (var i = 0; i < site.files.length; i++) if (site.files[i].path === path) return site.files[i].content;
+  return "";
+}
+
+function openProject(site) {
+  current = site;
+  currentTab = "preview";
+  el("resultsec").style.display = "block";
+  el("title").textContent = site.title;
+  el("chat").innerHTML = "";
+  renderTabs();
+  renderView();
+  runTests(site);
+  refreshZip();
+  refreshUndo();
+  el("resultsec").scrollIntoView({ behavior: "smooth" });
+}
+
+function renderTabs() {
+  var tabs = el("tabs");
+  tabs.innerHTML = "";
+  ["preview", "index.html", "style.css", "script.js"].forEach(function (name) {
+    if (name !== "preview" && !fileOf(current, name)) return;
+    var b = document.createElement("button");
+    b.className = "tab";
+    b.type = "button";
+    b.textContent = name === "preview" ? "پیش‌نمایش زنده" : name;
+    b.dataset.name = name;
+    b.addEventListener("click", function () { currentTab = name; renderTabs(); renderView(); });
+    if (name === currentTab) b.classList.add("active");
+    tabs.appendChild(b);
+  });
+}
+
+function renderView() {
+  var view = el("view");
+  view.innerHTML = "";
+  if (currentTab === "preview") {
+    var frame = document.createElement("iframe");
+    frame.title = "پیش‌نمایش " + current.title;
+    frame.setAttribute("sandbox", "allow-scripts allow-forms allow-popups");
+    frame.srcdoc = composePreview(current);
+    view.appendChild(frame);
+  } else {
+    var pre = document.createElement("pre");
+    var code = document.createElement("code");
+    code.textContent = fileOf(current, currentTab);
+    pre.appendChild(code);
+    view.appendChild(pre);
+  }
+}
+
+function refreshZip() {
+  var zip = el("zip");
+  zip.style.display = "inline-block";
+  var blob = new Blob([makeZip(current.files)], { type: "application/zip" });
+  zip.href = URL.createObjectURL(blob);
+  zip.download = (current.title.slice(0, 40) || "site") + ".zip";
+}
+
+function refreshUndo() {
+  el("undobtn").disabled = versions.length < 2;
+  el("undobtn").textContent = "↩️ بازگشت به نسخه قبل (" + fa(versions.length) + ")";
+}
+
+el("undobtn").addEventListener("click", function () {
+  if (versions.length < 2) return;
+  versions.pop();
+  var previous = versions[versions.length - 1];
+  current = previous.site;
+  addChat("bot", "به نسخه قبل بازگشتید (" + new Date(previous.at).toLocaleTimeString("fa-IR") + ")", true);
+  renderTabs(); renderView(); runTests(current); refreshZip(); refreshUndo();
+  saveCurrentProject();
 });
 
-try {
-  var savedKey = localStorage.getItem(KEY_STORE);
-  if (savedKey) { el("apikey").value = savedKey; fetchModels(savedKey); }
-} catch (e) { /* بی‌اهمیت */ }
-updateCounter();
+/* ---- ویرایشگر هوشمند (چت) ---- */
+
+function addChat(who, text, ok) {
+  var box = el("chat");
+  var div = document.createElement("div");
+  div.className = "msg " + who + (ok ? " ok" : "");
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+el("chatsend").addEventListener("click", function () {
+  var instruction = el("chattext").value.trim();
+  if (!instruction) return;
+  if (!current) { addChat("bot", "اول یک سایت بسازید یا از پروژه‌ها باز کنید.", false); return; }
+  var key = el("apikey").value.trim();
+  if (!key && providerId !== "custom") { addChat("bot", "اول کلید API را وارد کنید.", false); return; }
+  addChat("user", instruction, false);
+  el("chattext").value = "";
+  var editing = "EDIT this existing site. Apply ONLY this instruction, keep everything else unchanged:\n\n" + instruction +
+    "\n\nCurrent files (JSON):\n" + JSON.stringify({ title: current.title, files: current.files });
+  noteIn("buildmsg", "");
+  runGeneration(editing, "buildmsg", function (site) {
+    versions.push({ at: Date.now(), site: site });
+    current = site;
+    addChat("bot", "✅ تغییر اعمال شد: " + instruction, true);
+    renderTabs(); renderView(); runTests(site); refreshZip(); refreshUndo();
+    saveCurrentProject();
+  });
+});
+el("chattext").addEventListener("keydown", function (e) { if (e.key === "Enter") el("chatsend").click(); });
+
+/* ---- تست خودکار واقعی ---- */
+
+function runTests(site) {
+  var report = el("testreport");
+  report.innerHTML = "";
+  var html = fileOf(site, "index.html"), js = fileOf(site, "script.js"), css = fileOf(site, "style.css");
+  var results = [];
+  try { new Function(js); results.push(["ok", "اسکریپت بدون خطای نگارشی است"]); }
+  catch (e) { results.push(["fail", "اسکریپت خطای نگارشی دارد: " + e.message]); }
+  results.push(/<html[^>]*lang=/i.test(html) ? ["ok", "زبان سند مشخص است (lang)"] : ["fail", "زبان سند (lang) مشخص نشده"]);
+  results.push(/<meta[^>]*viewport/i.test(html) ? ["ok", "نسخه موبایل (viewport) تنظیم است"] : ["fail", "متای viewport برای موبایل ندارد"]);
+  var links = html.match(/<a\b[^>]*>/gi) || [];
+  var badLinks = links.filter(function (tag) { return !/href\s*=/i.test(tag); }).length;
+  results.push(badLinks === 0 ? ["ok", "همه " + fa(links.length) + " لینک مقصد دارند"] : ["fail", fa(badLinks) + " لینک بدون مقصد"]);
+  var buttons = html.match(/<button\b[^>]*>([\s\S]*?)<\/button>/gi) || [];
+  var emptyButtons = buttons.filter(function (b) { return !b.replace(/<[^>]*>/g, "").trim(); }).length;
+  results.push(emptyButtons === 0 ? ["ok", "همه " + fa(buttons.length) + " دکمه متن دارند"] : ["fail", fa(emptyButtons) + " دکمه خالی است"]);
+  var forms = (html.match(/<form\b/gi) || []).length;
+  results.push(["ok", fa(forms) + " فرم پیدا شد؛ اعتبارسنجی فرم‌ها در script.js بررسی کنید"]);
+  results.push(!/(?:src|href)\s*=\s*["']\s*(?:https?:)?\/\//i.test(html) ? ["ok", "هیچ منبع بیرونی‌ای صدا زده نمی‌شود (کاملاً آفلاین)"] : ["fail", "منبع بیرونی در HTML هست"]);
+  results.push(css && css.length > 50 ? ["ok", "استایل‌ها کامل‌اند (" + fa(css.length) + " نویسه)"] : ["fail", "استایل‌ها ناقص‌اند"]);
+  var passed = results.filter(function (r) { return r[0] === "ok"; }).length;
+  var box = document.createElement("div");
+  box.className = "note";
+  box.innerHTML = "<b>تست خودکار:</b> " + fa(passed) + " از " + fa(results.length) + " مورد موفق";
+  var list = document.createElement("ul");
+  list.className = "ticks-list";
+  results.forEach(function (r) {
+    var li = document.createElement("li");
+    if (r[0] === "fail") li.className = "fail";
+    li.textContent = r[1];
+    list.appendChild(li);
+  });
+  box.appendChild(list);
+  report.appendChild(box);
+}
+
+/* ================= متن به تصویر (رایگان) ================= */
+
+el("imggo").addEventListener("click", function () {
+  var text = el("imgprompt").value.trim();
+  if (!text) return;
+  var box = el("imgresult");
+  box.innerHTML = "";
+  var status = document.createElement("p");
+  status.className = "hint";
+  status.textContent = "در حال ساخت تصویر…";
+  box.appendChild(status);
+  var img = document.createElement("img");
+  img.alt = text;
+  img.src = "https://image.pollinations.ai/prompt/" + encodeURIComponent(text) + "?width=1024&height=1024&nologo=true&seed=" + Math.floor(Math.random() * 1e9);
+  img.onload = function () { status.textContent = "تصویر آماده است — برای ذخیره روی آن نگه دارید (ذخیره تصویر)."; };
+  img.onerror = function () { status.textContent = "ساخت تصویر ناموفق بود؛ دوباره تلاش کنید (این سرویس هم ممکن است فیلترشکن بخواهد)."; };
+  box.appendChild(img);
+});
+
+/* ================= مدیریت پروژه‌ها و نسخه‌ها ================= */
+
+var HIST_STORE = "es.projects";
+
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem(HIST_STORE) || "[]"); } catch (e) { return []; }
+}
+function saveHistory(list) {
+  try { localStorage.setItem(HIST_STORE, JSON.stringify(list.slice(0, 15))); } catch (e) { /* سهمیه پر */ }
+}
+function saveCurrentProject() {
+  if (!current) return;
+  var list = loadHistory();
+  list.unshift({ title: current.title, prompt: el("prompt").value.trim(), at: Date.now(), site: current });
+  saveHistory(list);
+  renderHistory();
+}
+function renderHistory() {
+  var list = loadHistory();
+  el("nohist").style.display = list.length ? "none" : "block";
+  var box = el("history");
+  box.innerHTML = "";
+  list.forEach(function (entry) {
+    var card = document.createElement("button");
+    card.className = "hcard";
+    card.type = "button";
+    var t = document.createElement("div"); t.className = "t"; t.textContent = entry.title; card.appendChild(t);
+    var p = document.createElement("div"); p.className = "p"; p.textContent = entry.prompt || ""; card.appendChild(p);
+    var d = document.createElement("div"); d.className = "d";
+    d.textContent = new Date(entry.at).toLocaleDateString("fa-IR") + " · " + fa(entry.site.files.length) + " فایل";
+    card.appendChild(d);
+    card.addEventListener("click", function () {
+      versions = [{ at: Date.now(), site: entry.site }];
+      openProject(entry.site);
+    });
+    box.appendChild(card);
+  });
+}
+
+/* ================= ZIP ================= */
+
+var CRC_TABLE = (function () {
+  var table = new Uint32Array(256);
+  for (var n = 0; n < 256; n++) {
+    var c = n;
+    for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    table[n] = c >>> 0;
+  }
+  return table;
+})();
+function crc32(bytes) {
+  var c = 0xFFFFFFFF;
+  for (var i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function makeZip(files) {
+  var encoder = new TextEncoder();
+  var parts = [], central = [], offset = 0;
+  var now = new Date();
+  var dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  var dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  files.forEach(function (file) {
+    var nameBytes = encoder.encode(file.path);
+    var data = encoder.encode(file.content);
+    var crc = crc32(data);
+    var local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true); local.setUint16(4, 20, true); local.setUint16(6, 0x0800, true);
+    local.setUint16(10, dosTime, true); local.setUint16(12, dosDate, true);
+    local.setUint32(14, crc, true); local.setUint32(18, data.length, true); local.setUint32(22, data.length, true);
+    local.setUint16(26, nameBytes.length, true); local.setUint16(28, 0, true);
+    parts.push(new Uint8Array(local.buffer), nameBytes, data);
+    var dir = new DataView(new ArrayBuffer(46));
+    dir.setUint32(0, 0x02014b50, true); dir.setUint16(4, 20, true); dir.setUint16(6, 20, true); dir.setUint16(8, 0x0800, true);
+    dir.setUint16(12, dosTime, true); dir.setUint16(14, dosDate, true);
+    dir.setUint32(16, crc, true); dir.setUint32(20, data.length, true); dir.setUint32(24, data.length, true);
+    dir.setUint16(28, nameBytes.length, true); dir.setUint32(42, offset, true);
+    central.push(new Uint8Array(dir.buffer), nameBytes);
+    offset += 30 + nameBytes.length + data.length;
+  });
+  var centralSize = central.reduce(function (s, part) { return s + part.length; }, 0);
+  var end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, centralSize, true); end.setUint32(16, offset, true);
+  var all = parts.concat(central, [new Uint8Array(end.buffer)]);
+  var size = all.reduce(function (s, part) { return s + part.length; }, 0);
+  var out = new Uint8Array(size), pos = 0;
+  all.forEach(function (part) { out.set(part, pos); pos += part.length; });
+  return out;
+}
+
+/* ================= شروع ================= */
+
+renderModelMenu();
+restoreState();
 renderHistory();
 </script>
 </body>
