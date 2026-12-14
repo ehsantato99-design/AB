@@ -332,14 +332,15 @@ var current = null;          // {title, files}
 var versions = [];           // [{at, site}]
 var currentTab = "preview";
 
-var NON_CHAT = /embed|moderat|ocr|vox|audio|voice|realtime|whisper|tts/i;
+var NON_CHAT = /embed|moderat|ocr|vox|audio|voice|realtime|whisper|tts|dall-e|sora|imagen|image|video|guard|bhashini/i;
 var PREFERRED = /large|medium|small|nemo|ministral|gpt-4|gemini-2|sonnet|llama-3\.3|deepseek-chat/i;
 
 function el(id) { return document.getElementById(id); }
 function fa(n) { return Number(n).toLocaleString("fa-IR"); }
-function currentBase() {
-  var p = PROVIDERS[providerId];
-  return p.kind === "openai" && providerId === "custom" ? el("baseurl").value.trim().replace(/\/+$/, "") : p.base;
+function currentBase(id) {
+  var pid = id || providerId;
+  var p = PROVIDERS[pid];
+  return p.kind === "openai" && pid === "custom" ? el("baseurl").value.trim().replace(/\/+$/, "") : p.base;
 }
 function rank(id) {
   var pref = PREFERRED.test(id) ? 0 : 1;
@@ -347,22 +348,24 @@ function rank(id) {
   return pref * 10 + q;
 }
 
-function authHeaders(key) {
-  var p = PROVIDERS[providerId];
+function authHeaders(key, id) {
+  var pid = id || providerId;
+  var p = PROVIDERS[pid];
   if (p.kind === "gemini") return { "Content-Type": "application/json", "Accept": "application/json" };
   if (p.kind === "anthropic") return {
     "Content-Type": "application/json", "Accept": "application/json",
     "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true"
   };
   var h = { "Content-Type": "application/json", "Accept": "application/json", "Authorization": "Bearer " + key };
-  if (providerId === "openrouter") h["HTTP-Referer"] = location.origin;
+  if (pid === "openrouter") h["HTTP-Referer"] = location.origin;
   return h;
 }
 
-function modelsUrl(key) {
-  var p = PROVIDERS[providerId];
+function modelsUrl(key, id) {
+  var pid = id || providerId;
+  var p = PROVIDERS[pid];
   if (p.kind === "gemini") return p.base + "/models?key=" + encodeURIComponent(key);
-  return currentBase() + "/models";
+  return currentBase(pid) + "/models";
 }
 
 function chatRequest(key, model, system, user, jsonMode) {
@@ -516,8 +519,7 @@ el("provider").addEventListener("change", function () {
 });
 el("apikey").addEventListener("change", function () {
   saveState();
-  var key = el("apikey").value.trim();
-  if (key) loadModels(key);
+  if (el("apikey").value.trim()) autoConnect();
 });
 el("baseurl").addEventListener("change", saveState);
 el("model").addEventListener("change", function () {
@@ -564,26 +566,41 @@ function setProvider(id) {
 }
 
 function autoConnect() {
-  var key = el("apikey").value.trim();
+  var key = el("apikey").value.trim().replace(/\s+/g, "");
+  if (key) el("apikey").value = key;
   if (!key) { engineStatus("alert", "اول کلید را وارد کن."); return; }
   var list = candidatesFor(key);
-  var attempt = function (i) {
-    if (i >= list.length) {
+  engineStatus("note", "در حال شناختن کلید — همه سرویس‌ها همزمان تست می‌شوند…");
+  Promise.all(list.map(function (id) {
+    return probeProvider(id, key).then(function (n) { return { id: id, n: n }; });
+  })).then(function (results) {
+    var best = null;
+    results.forEach(function (r) { if (r.n > 0 && (!best || r.n > best.n)) best = r; });
+    if (!best) {
       engineStatus("alert", "هیچ سرویسی این کلید را نشناخت. کلید را چک کن؛ یا از «تنظیمات پیشرفته» سرویس را دستی انتخاب کن.");
       return;
     }
-    var id = list[i];
-    setProvider(id);
-    engineStatus("note", "در حال شناختن کلید… (" + PROVIDERS[id].label + ")");
-    loadModels(key).then(function (ok) {
-      if (!ok) { attempt(i + 1); return; }
+    setProvider(best.id);
+    return loadModels(key).then(function () {
       selectedModel = el("model").value || availableModels[0] || null;
       if (selectedModel) el("model").value = selectedModel;
       saveState();
-      engineStatus("ok", "✅ وصل شد به " + PROVIDERS[providerId].label + " — مدل خودکار: " + (selectedModel || "—") + " — حالا برو «ساخت سایت».");
+      engineStatus("ok", "✅ شناخته شد: " + PROVIDERS[providerId].label + " — " + fa(availableModels.length) + " مدل آماده — مدل خودکار: " + (selectedModel || "—"));
     });
-  };
-  attempt(0);
+  });
+}
+
+function probeProvider(id, key) {
+  return fetch(modelsUrl(key, id), { headers: authHeaders(key, id) })
+    .then(function (res) { return res.ok ? res.json() : null; })
+    .then(function (body) {
+      if (!body || !Array.isArray(body.data)) return 0;
+      return body.data.filter(function (m) {
+        var mid = (m && (m.id || (m.name || "").replace(/^models\//, ""))) || "";
+        return mid && !NON_CHAT.test(mid);
+      }).length;
+    })
+    .catch(function () { return 0; });
 }
 
 el("quickconnect").addEventListener("click", autoConnect);
@@ -673,14 +690,15 @@ function runGeneration(userPrompt, boxId, onDone) {
     noteIn(boxId, "در حال اجرا با مدل " + model + "…");
     return chatRequest(key, model, SYSTEM_PROMPT, userPrompt, jsonMode).catch(function (err) {
       var status = err && err.status, message = (err && err.message) || "";
-      if (status === 401 || (status === 403 && /api key/i.test(message))) throw new Error("کلید API نامعتبر است. (" + (message || "unauthorized") + ")");
-      if (status === 429) throw new Error("محدودیت نرخ سرویس؛ چند دقیقه بعد تلاش کنید. (" + (message || "rate limited") + ")");
-      if ((status === 403 || status === 404 || status === 422) && index + 1 < availableModels.length) {
+      if (status === 401 || (status === 403 && /api key|invalid|unauthorized/i.test(message))) {
+        throw new Error("کلید API نامعتبر است. (" + (message || "unauthorized") + ")");
+      }
+      if (index + 1 < availableModels.length) {
         lastError = message || ("HTTP " + status);
         return attempt(index + 1, jsonMode);
       }
       if (status === 422 && jsonMode) return attempt(index, false);
-      throw new Error("خطای سرویس (کد " + (status || "?") + "): " + (message || "بدون توضیح"));
+      throw new Error("هیچ مدلی جواب نداد. آخرین خطای سرویس (کد " + (status || "?") + "): " + (message || "بدون توضیح"));
     }).then(function (raw) {
       var site = validateSite(JSON.parse(stripFence(raw)));
       noteIn(boxId, "");
