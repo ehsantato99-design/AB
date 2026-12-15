@@ -822,10 +822,12 @@ function isNetworkErr(err) {
 }
 
 /* شمارش معکوس با امکان cancel */
-function countdownIn(boxId, secs, signal) {
+function countdownIn(boxId, secs, signal, onPaint) {
   var left = secs;
   var paint = function () {
-    noteIn(boxId, "⏳ محدودیت سرویس رایگان — " + fa(left) + " ثانیه صبر می‌کنیم و خودکار ادامه می‌دهیم…");
+    var msg = "⏳ محدودیت سرویس رایگان — " + fa(left) + " ثانیه صبر می‌کنیم و خودکار ادامه می‌دهیم…";
+    noteIn(boxId, msg);
+    if (onPaint) onPaint(msg);
   };
   paint();
   var iv = setInterval(function () {
@@ -883,14 +885,17 @@ function validateSite(payload) {
 }
 
 /* اجرای تولید با retry، cancel، و مدیریت خطای کامل */
-function runGeneration(userPrompt, boxId, onDone) {
+function runGeneration(userPrompt, boxId, onDone, hooks) {
+  var say = function (text) { if (hooks && hooks.status) hooks.status(text); };
   var key = el("apikey").value.trim();
   var p = PROVIDERS[providerId];
   if (!key && !p.noKey && providerId !== "custom" && providerId !== "pollinations") {
-    setError(boxId, "اول در صفحه «🤖 AI» دکمه «🔌 وصل شو» را بزن."); return Promise.resolve();
+    var needKey = "اول در صفحه «🤖 AI» دکمه «🔌 وصل شو» را بزن.";
+    setError(boxId, needKey); say(needKey); return Promise.resolve();
   }
   if (!selectedModel) {
-    setError(boxId, "اول «🔌 وصل شو» را بزن تا مدل خودکار انتخاب شود."); return Promise.resolve();
+    var needModel = "اول «🔌 وصل شو» را بزن تا مدل خودکار انتخاب شود.";
+    setError(boxId, needModel); say(needModel); return Promise.resolve();
   }
   saveState();
 
@@ -912,6 +917,7 @@ function runGeneration(userPrompt, boxId, onDone) {
     }
     var model = availableModels[index];
     noteIn(boxId, "در حال اجرا با مدل " + model + "…");
+    say("در حال اجرا با مدل " + model + "…");
     return chatRequest(key, model, SYSTEM_PROMPT, userPrompt, jsonMode, signal).then(function (raw) {
       var parsed;
       try {
@@ -948,7 +954,7 @@ function runGeneration(userPrompt, boxId, onDone) {
       if (isRateLimit(err) && waits < 3) {
         waits += 1;
         var secs = Math.min(waitSecsOf(message) + 3, 120);
-        countdownIn(boxId, secs, signal);
+        countdownIn(boxId, secs, signal, say);
         return delay(secs * 1000, signal).then(function () { return attempt(index, jsonMode); });
       }
       if (isRateLimit(err)) {
@@ -971,6 +977,7 @@ function runGeneration(userPrompt, boxId, onDone) {
 
   return attempt(start >= 0 ? start : 0, true).then(function (site) {
     noteIn(boxId, "");
+    say("");
     onDone(site);
     return site;
   }).catch(function (err) {
@@ -980,7 +987,10 @@ function runGeneration(userPrompt, boxId, onDone) {
     }
     logErr("runGeneration", err);
     noteIn(boxId, "");
-    setError(boxId, (err && err.message) || "خطای ناشناخته");
+    var msg = (err && err.message) || "خطای ناشناخته";
+    setError(boxId, msg);
+    say("❌ " + msg);
+    if (hooks && hooks.fail) hooks.fail(msg);
   });
 }
 
@@ -1155,17 +1165,26 @@ el("chatsend").addEventListener("click", function () {
   if (currentJson.length > MAX_EDIT_PROMPT) {
     addChat("bot", "سایت فعلی خیلی بزرگ است (" + fa(currentJson.length) + " نویسه) — مدل‌های رایگان ممکن است نتوانند کل آن را ببینند. لطفاً تغییر را دقیق‌تر بنویسید یا از تنظیمات مدل بزرگ‌تری انتخاب کنید.", false);
   }
+  var waitMsg = document.createElement("div");
+  waitMsg.className = "msg bot";
+  waitMsg.textContent = "در حال اعمال تغییر…";
+  el("chat").appendChild(waitMsg);
+  el("chat").scrollTop = el("chat").scrollHeight;
   var editing = "EDIT this existing site. Apply ONLY this instruction, keep everything else unchanged:\n\n" + instruction +
     "\n\nCurrent files (JSON):\n" + currentJson;
 
   el("canceledit").style.display = "inline-flex";
   runGeneration(editing, "editmsg", function (site) {
     el("canceledit").style.display = "none";
+    waitMsg.remove();
     versions.push({ at: Date.now(), site: site });
     current = site;
     addChat("bot", "✅ تغییر اعمال شد: " + instruction, true);
     renderTabs(); renderView(); runTests(site); refreshZip(); refreshUndo();
     saveCurrentProject();
+  }, {
+    status: function (text) { waitMsg.textContent = text || "در حال اعمال تغییر…"; el("chat").scrollTop = el("chat").scrollHeight; },
+    fail: function (msg) { waitMsg.remove(); addChat("bot", "❌ " + msg, false); }
   }).then(function () { el("canceledit").style.display = "none"; });
 });
 el("chattext").addEventListener("keydown", function (e) { if (e.key === "Enter") el("chatsend").click(); });
