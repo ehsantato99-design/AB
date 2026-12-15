@@ -13,7 +13,7 @@
     background: linear-gradient(165deg, #020617, #0f172a 55%, #1e1b4b);
     color: #e2e8f0;
     overflow-x: hidden;
-    padding-bottom: 4.5rem; /* جای نوار پایین موبایل */
+    padding-bottom: 4.5rem;
   }
   a { color: #67e8f9; }
   .blob { position: fixed; border-radius: 50%; filter: blur(90px); pointer-events: none; z-index: 0; animation: drift 16s ease-in-out infinite; }
@@ -82,6 +82,7 @@
   .btn:disabled { opacity: .45; cursor: not-allowed; }
   .btn.ghost { background: rgba(255,255,255,.06); border: 1px solid rgba(103,232,249,.4); color: #a5f3fc; font-weight: 700; }
   .btn.small { padding: .45rem .9rem; font-size: .8rem; border-radius: .7rem; }
+  .btn.danger { background: rgba(244,63,94,.15); border: 1px solid rgba(244,63,94,.5); color: #fda4af; }
   .spin { display: inline-block; width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; animation: rot 1s linear infinite; }
   .alert { margin-top: .8rem; border-radius: .9rem; padding: .7rem .9rem; font-size: .85rem; border: 1px solid rgba(251,113,133,.4); background: rgba(244,63,94,.12); color: #fda4af; word-break: break-word; }
   .ok { margin-top: .8rem; border-radius: .9rem; padding: .7rem .9rem; font-size: .85rem; border: 1px solid rgba(74,222,128,.4); background: rgba(34,197,94,.1); color: #86efac; }
@@ -100,18 +101,19 @@
   pre { direction: ltr; text-align: left; max-height: 26rem; overflow: auto; border-radius: 1rem; background: rgba(2,6,23,.8); padding: 1rem; font-size: .72rem; line-height: 1.6; color: #cbd5e1; white-space: pre; }
   .chat { display: flex; flex-direction: column; gap: .5rem; margin-top: .8rem; }
   .chat.big { min-height: 15rem; max-height: 55vh; overflow-y: auto; padding: .2rem; }
-  .chat .msg { max-width: 90%; border-radius: 1rem; padding: .55rem .85rem; font-size: .84rem; }
+  .chat .msg { max-width: 90%; border-radius: 1rem; padding: .55rem .85rem; font-size: .84rem; white-space: pre-wrap; word-break: break-word; }
   .chat .msg.user { align-self: flex-start; background: linear-gradient(120deg,#0891b2,#7c3aed); color: #fff; }
   .chat .msg.bot { align-self: flex-end; background: rgba(255,255,255,.08); color: #cbd5e1; }
   .chat .msg.bot.ok { color: #86efac; }
   .chat-input { display: flex; gap: .5rem; margin-top: .6rem; }
   .chat-input input { flex: 1; }
   .history { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .8rem; }
-  .hcard { text-align: right; cursor: pointer; border-radius: 1rem; padding: .9rem; font: inherit; border: 1px solid rgba(255,255,255,.1); background: rgba(15,23,42,.65); color: inherit; transition: transform .2s, border-color .2s; }
+  .hcard { text-align: right; cursor: pointer; border-radius: 1rem; padding: .9rem; font: inherit; border: 1px solid rgba(255,255,255,.1); background: rgba(15,23,42,.65); color: inherit; transition: transform .2s, border-color .2s; position: relative; }
   .hcard:hover { transform: translateY(-2px); border-color: rgba(103,232,249,.4); }
   .hcard .t { font-weight: 800; color: #fff; font-size: .9rem; }
-  .hcard .p { margin-top: .25rem; font-size: .74rem; color: #64748b; }
+  .hcard .p { margin-top: .25rem; font-size: .74rem; color: #64748b; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .hcard .d { margin-top: .5rem; font-size: .68rem; color: #67e8f9; }
+  .hcard .del { position: absolute; top: .5rem; left: .5rem; background: rgba(244,63,94,.2); border: 1px solid rgba(244,63,94,.4); color: #fda4af; border-radius: .5rem; width: 1.6rem; height: 1.6rem; cursor: pointer; font-size: .8rem; display: grid; place-items: center; }
   .contact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .6rem; margin-top: .8rem; }
   .contact-grid a { display: block; text-align: center; border-radius: .9rem; padding: .7rem; text-decoration: none; font-weight: 700; font-size: .85rem; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); color: #e2e8f0; }
   .contact-grid a:hover { border-color: rgba(34,211,238,.5); }
@@ -125,7 +127,11 @@
   .navbar a:hover, .navbar a.on { color: #fff; background: rgba(255,255,255,.12); }
   .imgtool-result { margin-top: .8rem; }
   .imgtool-result img { max-width: 100%; border-radius: 1rem; border: 1px solid rgba(255,255,255,.15); }
-  @media (prefers-reduced-motion: reduce) { .blob, h1 { animation: none; } }
+  .toast { position: fixed; bottom: 5.5rem; left: 50%; transform: translateX(-50%); z-index: 100; padding: .7rem 1.2rem; border-radius: .9rem; font-size: .85rem; font-weight: 700; box-shadow: 0 8px 30px rgba(0,0,0,.5); animation: toastin .3s ease; }
+  .toast.ok { background: rgba(34,197,94,.9); color: #fff; border: none; margin: 0; }
+  .toast.err { background: rgba(244,63,94,.9); color: #fff; border: none; margin: 0; }
+  @keyframes toastin { from { opacity: 0; transform: translate(-50%, 20px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  @media (prefers-reduced-motion: reduce) { .blob, h1, .toast { animation: none; } }
 </style>
 </head>
 <body>
@@ -161,7 +167,7 @@
     </div>
   </section>
 
-  <!-- ۱. موتور چند-هوش مصنوعی -->
+  <!-- موتور چند-هوش مصنوعی -->
   <section class="page" id="engine" style="background-image:linear-gradient(180deg,rgba(2,6,23,.66),rgba(2,6,23,.9)),url('img/bg2.jpg')">
     <div class="glass">
       <h2><span class="dot"></span>کلید هوش مصنوعی — فقط یک‌جا</h2>
@@ -187,11 +193,11 @@
           <button class="btn small ghost" id="testbtn">تست اتصال</button>
         </div>
       </details>
-      <div class="note">شفاف‌سازی: کلیدها در مرورگر شما (localStorage) ذخیره می‌شوند و به هیچ سروری فرستاده نمی‌شوند. بعضی سرویس‌ها بسته به منطقه ممکن است فیلترشکن بخواهند.</div>
+      <div class="note">شفاف‌سازی: کلیدها در مرورگر شما (localStorage) ذخیره می‌شوند و به هیچ سروری فرستاده نمی‌شوند. سرویس‌های محلی مثل Ollama نیازی به کلید ندارند. بعضی سرویس‌ها بسته به منطقه ممکن است فیلترشکن بخواهند.</div>
     </div>
   </section>
 
-  <!-- ۲. ساخت سایت با یک دستور -->
+  <!-- ساخت سایت با یک دستور -->
   <section class="page" id="build" style="background-image:linear-gradient(180deg,rgba(2,6,23,.66),rgba(2,6,23,.9)),url('img/bg3.jpg')">
     <div class="glass">
       <h2><span class="dot"></span>ساخت سایت با یک دستور</h2>
@@ -201,6 +207,7 @@
       <div class="chips" id="styles"></div>
       <div class="row">
         <button class="btn" id="go">🚀 ساخت سایت</button>
+        <button class="btn small danger" id="cancelbuild" style="display:none">✖ لغو</button>
       </div>
       <div id="buildmsg"></div>
       <p class="hint">سرویس رایگان هر ۴۵ ثانیه یک پاسخ می‌دهد؛ اگر پشت‌سرهم بزنی، خودش شمرده‌شمار می‌کند و ادامه می‌دهد.</p>
@@ -234,7 +241,9 @@
       <div class="chat-input">
         <input id="chattext" type="text" placeholder="مثلاً: رنگ سایت را مشکی کن — سبد خرید اضافه کن — صفحه ورود بساز">
         <button class="btn small" id="chatsend">اعمال تغییر</button>
+        <button class="btn small danger" id="canceledit" style="display:none">✖</button>
       </div>
+      <div id="editmsg"></div>
       <div class="row" style="margin-top:.8rem">
         <button class="btn small ghost" id="undobtn" disabled>↩️ بازگشت به نسخه قبل</button>
         <a class="btn small" id="zip" style="display:none;text-decoration:none" download="site.zip">⬇️ دانلود ZIP</a>
@@ -255,7 +264,7 @@
     </div>
   </section>
 
-  <!-- ۶. مدیریت پروژه‌ها -->
+  <!-- مدیریت پروژه‌ها -->
   <section class="page" id="projects" style="background-image:linear-gradient(180deg,rgba(2,6,23,.66),rgba(2,6,23,.9)),url('img/bg6.jpg')">
     <div class="glass">
       <h2><span class="dot"></span>سایت‌های من (پروژه‌ها)</h2>
@@ -264,7 +273,7 @@
     </div>
   </section>
 
-  <!-- ۵. انتشار سایت -->
+  <!-- انتشار سایت -->
   <section class="page" id="publish" style="background-image:linear-gradient(180deg,rgba(2,6,23,.66),rgba(2,6,23,.9)),url('img/bg7.jpg')">
     <div class="glass">
       <h2><span class="dot"></span>انتشار سایت</h2>
@@ -306,49 +315,98 @@
 <script>
 "use strict";
 
-/* ================= موتور چند-هوش مصنوعی ================= */
+/* ============================================================
+   ابزارهای کمکی
+   ============================================================ */
+function el(id) { return document.getElementById(id); }
+function fa(n) { return Number(n).toLocaleString("fa-IR"); }
+function delay(ms, signal) {
+  return new Promise(function (resolve, reject) {
+    if (signal && signal.aborted) { reject({ aborted: true }); return; }
+    var t = setTimeout(function () { resolve(); }, ms);
+    if (signal) signal.addEventListener("abort", function () { clearTimeout(t); reject({ aborted: true }); }, { once: true });
+  });
+}
+function logErr(where, err) {
+  try { console.error("[EHSAAN " + where + "]", err); } catch (e) {}
+}
+
+/* توست گوشه صفحه */
+var toastTimer = null;
+function toast(text, kind) {
+  var old = document.querySelector(".toast");
+  if (old) old.remove();
+  var div = document.createElement("div");
+  div.className = "toast " + (kind === "err" ? "err" : "ok");
+  div.textContent = text;
+  document.body.appendChild(div);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { div.remove(); }, 3000);
+}
+
+/* ============================================================
+   موتور چند-هوش مصنوعی — با پشتیبانی از همه سرویس‌ها
+   ============================================================ */
 
 var PROVIDERS = {
   pollinations: { label: "رایگان بدون کلید (پیش‌فرض)", base: "https://text.pollinations.ai", kind: "pollinations",
     fallback: ["openai", "openai-fast", "mistral", "llama", "deepseek"] },
-  mistral: { label: "Mistral", base: "https://api.mistral.ai/v1", kind: "openai",
-    fallback: ["mistral-large-latest", "mistral-medium-latest", "mistral-small-latest", "open-mistral-nemo"] },
+  // OpenAI-compatible
+  openai:     { label: "OpenAI", base: "https://api.openai.com/v1", kind: "openai",
+    fallback: ["gpt-4o-mini", "gpt-4o", "gpt-4.1-mini"] },
+  groq:       { label: "Groq (سریع و رایگان)", base: "https://api.groq.com/openai/v1", kind: "openai",
+    fallback: ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"] },
+  deepseek:   { label: "DeepSeek", base: "https://api.deepseek.com/v1", kind: "openai",
+    fallback: ["deepseek-chat", "deepseek-reasoner"] },
   openrouter: { label: "OpenRouter (مدل‌های رایگان دارد)", base: "https://openrouter.ai/api/v1", kind: "openai",
     fallback: ["meta-llama/llama-3.3-70b-instruct:free", "deepseek/deepseek-chat-v3-0324:free", "google/gemma-3-27b-it:free"] },
-  groq: { label: "Groq (سریع و رایگان)", base: "https://api.groq.com/openai/v1", kind: "openai",
-    fallback: ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"] },
-  deepseek: { label: "DeepSeek", base: "https://api.deepseek.com/v1", kind: "openai",
-    fallback: ["deepseek-chat", "deepseek-reasoner"] },
-  openai: { label: "OpenAI", base: "https://api.openai.com/v1", kind: "openai",
-    fallback: ["gpt-4o-mini", "gpt-4o"] },
-  gemini: { label: "Google Gemini", base: "https://generativelanguage.googleapis.com/v1beta", kind: "gemini",
-    fallback: ["gemini-2.0-flash", "gemini-1.5-flash"] },
-  anthropic: { label: "Claude (Anthropic)", base: "https://api.anthropic.com/v1", kind: "anthropic",
+  mistral:    { label: "Mistral", base: "https://api.mistral.ai/v1", kind: "openai",
+    fallback: ["mistral-large-latest", "mistral-medium-latest", "mistral-small-latest", "open-mistral-nemo"] },
+  together:   { label: "Together AI", base: "https://api.together.xyz/v1", kind: "openai",
+    fallback: ["meta-llama/Llama-3.3-70B-Instruct-Turbo", "mistralai/Mixtral-8x7B-Instruct-v0.1"] },
+  perplexity: { label: "Perplexity", base: "https://api.perplexity.ai", kind: "openai", noJsonMode: true,
+    fallback: ["sonar", "sonar-pro"] },
+  xai:        { label: "xAI Grok", base: "https://api.x.ai/v1", kind: "openai",
+    fallback: ["grok-2-latest", "grok-beta"] },
+  fireworks:  { label: "Fireworks AI", base: "https://api.fireworks.ai/inference/v1", kind: "openai",
+    fallback: ["accounts/fireworks/models/llama-v3p3-70b-instruct"] },
+  // غیر OpenAI
+  gemini:     { label: "Google Gemini", base: "https://generativelanguage.googleapis.com/v1beta", kind: "gemini",
+    fallback: ["gemini-2.0-flash", "gemini-1.5-flash", "gemini-2.5-flash"] },
+  anthropic:  { label: "Claude (Anthropic)", base: "https://api.anthropic.com/v1", kind: "anthropic",
     fallback: ["claude-sonnet-4-20250514", "claude-3-5-haiku-latest"] },
-  custom: { label: "سرویس دلخواه (سازگار با OpenAI)", base: "", kind: "openai", fallback: [] }
+  ollama:     { label: "Ollama (لوکال، بدون کلید)", base: "http://localhost:11434/v1", kind: "openai", noKey: true,
+    fallback: ["llama3.2", "qwen2.5"] },
+  custom:     { label: "سرویس دلخواه (سازگار با OpenAI)", base: "", kind: "openai", fallback: [] }
 };
 
 var providerId = "pollinations";
 var availableModels = [];
 var selectedModel = null;
-var current = null;          // {title, files}
-var versions = [];           // [{at, site}]
+var current = null;
+var versions = [];
 var currentTab = "preview";
 
-var NON_CHAT = /embed|moderat|ocr|vox|audio|voice|realtime|whisper|tts|dall-e|sora|imagen|image|video|guard|bhashini/i;
+/* کنترلر لغو درخواست فعال */
+var activeController = null;
+
+var NON_CHAT = /embed|moderat|ocr|vox|audio|voice|realtime|whisper|tts|dall-e|sora|imagen|image|video|guard|bhashini|rerank|classif/i;
 var PREFERRED = /large|medium|small|nemo|ministral|gpt-4|gemini-2|sonnet|llama-3\.3|deepseek-chat/i;
 
-function el(id) { return document.getElementById(id); }
-function fa(n) { return Number(n).toLocaleString("fa-IR"); }
 function currentBase(id) {
   var pid = id || providerId;
   var p = PROVIDERS[pid];
-  return p.kind === "openai" && pid === "custom" ? el("baseurl").value.trim().replace(/\/+$/, "") : p.base;
+  if (p.kind === "openai" && pid === "custom") return el("baseurl").value.trim().replace(/\/+$/, "");
+  return p.base;
 }
+
 function rank(id) {
   var pref = PREFERRED.test(id) ? 0 : 1;
-  var q = /large|gpt-4o|sonnet-4|gemini-2/i.test(id) ? 0 : /medium|deepseek-chat|3\.5/i.test(id) ? 1 : /small|haiku|flash/i.test(id) ? 2 : 3;
-  return pref * 10 + q;
+  var q = /large|gpt-4o|sonnet-4|gemini-2/i.test(id) ? 0
+        : /medium|deepseek-chat|3\.5/i.test(id) ? 1
+        : /small|haiku|flash/i.test(id) ? 2 : 3;
+  var freeBonus = /:free$/i.test(id) ? 0 : 1;
+  return pref * 100 + q * 10 + freeBonus;
 }
 
 function authHeaders(key, id) {
@@ -360,7 +418,8 @@ function authHeaders(key, id) {
     "Content-Type": "application/json", "Accept": "application/json",
     "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true"
   };
-  var h = { "Content-Type": "application/json", "Accept": "application/json", "Authorization": "Bearer " + key };
+  var h = { "Content-Type": "application/json", "Accept": "application/json" };
+  if (key) h["Authorization"] = "Bearer " + key;
   if (pid === "openrouter") h["HTTP-Referer"] = location.origin;
   return h;
 }
@@ -372,18 +431,26 @@ function modelsUrl(key, id) {
   return currentBase(pid) + "/models";
 }
 
-function chatRequest(key, model, system, user, jsonMode) {
-  var p = PROVIDERS[providerId];
+/* درخواست چت — با پشتیبانی از همه ساختارها */
+function chatRequest(key, model, system, user, jsonMode, signal) {
+  var pid = providerId;
+  var p = PROVIDERS[pid];
+  var fetchOpts = { method: "POST", headers: authHeaders(key, pid) };
+  if (signal) fetchOpts.signal = signal;
+
   if (p.kind === "pollinations") {
     var pollBody = { model: model, referrer: "ehsaan-studio", private: true, messages: [
       { role: "system", content: system }, { role: "user", content: user }
     ] };
-    return fetch("https://text.pollinations.ai/openai", {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pollBody)
-    }).then(function (res) {
+    fetchOpts.body = JSON.stringify(pollBody);
+    return fetch("https://text.pollinations.ai/openai", fetchOpts).then(function (res) {
       return res.text().then(function (t) {
+        /* اگه HTML برگشت (challenge)، خطای واضح بده */
+        if (/^\s*<(!doctype|html)/i.test(t)) {
+          throw { status: 502, message: "پاسخ HTML دریافت شد (احتمالاً فیلترینگ یا Cloudflare)" };
+        }
         var data = null;
-        try { data = JSON.parse(t); } catch (e) { /* پاسخ متنی */ }
+        try { data = JSON.parse(t); } catch (e) {}
         if (!res.ok) throw { status: res.status, message: (data && data.error && (data.error.message || String(data.error))) || String(t || "").slice(0, 200) };
         var text = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
         if (typeof text !== "string" || !text.trim()) text = t;
@@ -392,6 +459,7 @@ function chatRequest(key, model, system, user, jsonMode) {
       });
     });
   }
+
   if (p.kind === "gemini") {
     var body = {
       contents: [{ role: "user", parts: [{ text: user }] }],
@@ -399,9 +467,8 @@ function chatRequest(key, model, system, user, jsonMode) {
       generationConfig: { temperature: 0.6 }
     };
     if (jsonMode) body.generationConfig.responseMimeType = "application/json";
-    return fetch(p.base + "/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(key), {
-      method: "POST", headers: authHeaders(key), body: JSON.stringify(body)
-    }).then(function (res) {
+    fetchOpts.body = JSON.stringify(body);
+    return fetch(p.base + "/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(key), fetchOpts).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
         if (!res.ok) throw { status: res.status, message: (data && data.error && data.error.message) || "" };
         var parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
@@ -411,11 +478,11 @@ function chatRequest(key, model, system, user, jsonMode) {
       });
     });
   }
+
   if (p.kind === "anthropic") {
     var payload = { model: model, max_tokens: 8000, temperature: 0.6, system: system, messages: [{ role: "user", content: user }] };
-    return fetch(currentBase() + "/messages", {
-      method: "POST", headers: authHeaders(key), body: JSON.stringify(payload)
-    }).then(function (res) {
+    fetchOpts.body = JSON.stringify(payload);
+    return fetch(currentBase(pid) + "/messages", fetchOpts).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
         if (!res.ok) throw { status: res.status, message: (data && data.error && data.error.message) || "" };
         var text = data && data.content && data.content.map(function (block) { return block.text || ""; }).join("");
@@ -424,13 +491,14 @@ function chatRequest(key, model, system, user, jsonMode) {
       });
     });
   }
+
+  // OpenAI-compatible (شامل Groq, DeepSeek, OpenRouter, Mistral, Together, Perplexity, xAI, Fireworks, Ollama, Custom)
   var openaiBody = { model: model, temperature: 0.6, messages: [
     { role: "system", content: system }, { role: "user", content: user }
   ] };
-  if (jsonMode) openaiBody.response_format = { type: "json_object" };
-  return fetch(currentBase() + "/chat/completions", {
-    method: "POST", headers: authHeaders(key), body: JSON.stringify(openaiBody)
-  }).then(function (res) {
+  if (jsonMode && !p.noJsonMode) openaiBody.response_format = { type: "json_object" };
+  fetchOpts.body = JSON.stringify(openaiBody);
+  return fetch(currentBase(pid) + "/chat/completions", fetchOpts).then(function (res) {
     return res.json().catch(function () { return {}; }).then(function (data) {
       if (!res.ok) throw { status: res.status, message: (data && (data.error && data.error.message || data.message)) || "" };
       var text = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
@@ -440,24 +508,29 @@ function chatRequest(key, model, system, user, jsonMode) {
   });
 }
 
-function loadModels(key) {
-  return fetch(modelsUrl(key), { headers: authHeaders(key) })
+/* بارگذاری مدل‌ها — با پشتیبانی از ساختار Gemini */
+function loadModels(key, id) {
+  var pid = id || providerId;
+  return fetch(modelsUrl(key, pid), { headers: authHeaders(key, pid) })
     .then(function (res) { return res.ok ? res.json() : null; })
     .then(function (body) {
       var ids = [];
-      if (Array.isArray(body)) {
-        ids = body.map(function (m) { return (m && (m.name || m.id || m.model)) || ""; })
-          .filter(function (id) { return id && !NON_CHAT.test(id); });
-      } else if (body && Array.isArray(body.data)) {
-        ids = body.data.map(function (m) { return (m && (m.id || (m.name || "").replace(/^models\//, ""))) || ""; })
-          .filter(function (id) { return id && !NON_CHAT.test(id); });
-      }
-      availableModels = ids.length ? ids.sort(function (a, b) { return rank(a) - rank(b); }) : PROVIDERS[providerId].fallback.slice();
+      var arr = Array.isArray(body) ? body
+              : (body && Array.isArray(body.data)) ? body.data
+              : (body && Array.isArray(body.models)) ? body.models
+              : [];
+      ids = arr.map(function (m) {
+        if (!m) return "";
+        var mid = m.id || m.name || m.model || "";
+        return String(mid).replace(/^models\//, "");
+      }).filter(function (mid) { return mid && !NON_CHAT.test(mid); });
+
+      availableModels = ids.length ? ids.sort(function (a, b) { return rank(a) - rank(b); }) : PROVIDERS[pid].fallback.slice();
       renderModelMenu();
       return ids.length > 0;
     })
     .catch(function () {
-      availableModels = PROVIDERS[providerId].fallback.slice();
+      availableModels = PROVIDERS[pid].fallback.slice();
       renderModelMenu();
       return false;
     });
@@ -474,7 +547,13 @@ function renderModelMenu() {
     if (id === previous) option.selected = true;
     select.appendChild(option);
   });
-  selectedModel = select.value || availableModels[0] || null;
+  // اگه مدل قبلی تو لیست جدید نیست، اولین رو انتخاب کن
+  if (previous && availableModels.indexOf(previous) >= 0) {
+    select.value = previous;
+    selectedModel = previous;
+  } else {
+    selectedModel = select.value || availableModels[0] || null;
+  }
   el("modelhint").textContent = availableModels.length
     ? fa(availableModels.length) + " مدل در دسترس؛ اگر انتخابی خطا دهد، بقیه خودکار امتحان می‌شوند."
     : "مدلی یافت نشد — ارائه‌دهنده یا کلید را بررسی کنید.";
@@ -483,6 +562,7 @@ function renderModelMenu() {
 function engineStatus(kind, text) {
   var box = el("engstatus");
   box.innerHTML = "";
+  if (!text) return;
   var div = document.createElement("div");
   div.className = kind;
   div.textContent = text;
@@ -491,7 +571,10 @@ function engineStatus(kind, text) {
 
 function testConnection() {
   var key = el("apikey").value.trim();
-  if (!key && providerId !== "custom" && providerId !== "pollinations") { engineStatus("alert", "اول کلید API را وارد کنید."); return; }
+  var p = PROVIDERS[providerId];
+  if (!key && !p.noKey && providerId !== "custom" && providerId !== "pollinations") {
+    engineStatus("alert", "اول کلید API را وارد کنید."); return;
+  }
   engineStatus("note", "در حال تست واقعی اتصال…");
   loadModels(key).then(function (ok) {
     if (ok) engineStatus("ok", "✅ اتصال برقرار است — " + fa(availableModels.length) + " مدل پاسخ داد.");
@@ -505,7 +588,7 @@ function saveState() {
     localStorage.setItem("es.key." + providerId, el("apikey").value.trim());
     localStorage.setItem("es.model." + providerId, selectedModel || "");
     if (providerId === "custom") localStorage.setItem("es.baseurl", el("baseurl").value.trim());
-  } catch (e) { /* حالت خصوصی مرورگر */ }
+  } catch (e) {}
 }
 
 function pickModel() {
@@ -524,20 +607,32 @@ function restoreState() {
     if (providerId === "custom") el("baseurl").value = localStorage.getItem("es.baseurl") || "";
     el("customwrap").style.display = providerId === "custom" ? "block" : "none";
     selectedModel = null;
+
+    var savedModel = localStorage.getItem("es.model." + providerId) || "";
     if (providerId === "pollinations" || !key) {
-      loadModels(key).then(function () { pickModel(); });
-    } else if (key || providerId === "custom") {
+      loadModels(key).then(function () {
+        if (savedModel && availableModels.indexOf(savedModel) >= 0) {
+          selectedModel = savedModel;
+          el("model").value = savedModel;
+        }
+        pickModel();
+      });
+    } else {
       loadModels(key).then(function (ok) {
-        if (!ok && providerId !== "pollinations") {
-          engineStatus("note", "سرویس قبلی جواب نداد — موتور رایگان بدون کلید فعال شد.");
+        if (!ok && providerId !== "pollinations" && !PROVIDERS[providerId].noKey) {
+          engineStatus("note", "سرویس قبلی جواب نداد — موقتاً موتور رایگان فعال شد (کلید شما حفظ شد).");
+          // کلید رو پاک نکن — فقط موقتاً pollinations
           setProvider("pollinations");
-          el("apikey").value = "";
           return loadModels("").then(function () { pickModel(); });
+        }
+        if (savedModel && availableModels.indexOf(savedModel) >= 0) {
+          selectedModel = savedModel;
+          el("model").value = savedModel;
         }
         pickModel();
       });
     }
-  } catch (e) { /* بی‌اهمیت */ }
+  } catch (e) { logErr("restoreState", e); }
 }
 
 Object.keys(PROVIDERS).forEach(function (id) {
@@ -557,9 +652,10 @@ el("provider").addEventListener("change", function () {
   el("apikey").value = key;
   if (providerId === "custom") el("baseurl").value = localStorage.getItem("es.baseurl") || "";
   saveState();
-  if (key) loadModels(key);
+  if (key || PROVIDERS[providerId].noKey || providerId === "pollinations") loadModels(key);
   engineStatus("note", "");
 });
+
 el("apikey").addEventListener("change", function () {
   saveState();
   if (el("apikey").value.trim()) autoConnect();
@@ -574,20 +670,24 @@ el("forgetbtn").addEventListener("click", function () {
   try {
     localStorage.removeItem("es.key." + providerId);
     localStorage.removeItem("es.model." + providerId);
-  } catch (e) { /* بی‌اهمیت */ }
+  } catch (e) {}
   el("apikey").value = "";
   engineStatus("ok", "کلید از مرورگر پاک شد.");
 });
 
-/* ---- تشخیص خودکار سرویس از روی شکل کلید ---- */
+/* ---- تشخیص خودکار سرویس ---- */
 
-var PROBE_ORDER = ["openai", "deepseek", "mistral", "openrouter", "groq", "gemini", "anthropic"];
+var PROBE_ORDER = ["openai", "deepseek", "mistral", "openrouter", "groq", "xai", "perplexity", "together", "fireworks", "gemini", "anthropic"];
 var PREFIX_MAP = [
-  ["anthropic", /^sk-ant-/],
-  ["groq", /^gsk_/],
+  ["anthropic",  /^sk-ant-/],
+  ["groq",       /^gsk_/],
   ["openrouter", /^sk-or-/],
-  ["gemini", /^AIza/],
-  ["mistral", /^[A-Za-z0-9]{32}$/]
+  ["gemini",     /^AIza/],
+  ["xai",        /^xai-/],
+  ["perplexity", /^pplx-/],
+  ["fireworks",  /^fw_/],
+  ["together",   /^[a-f0-9]{64}$/i],
+  ["mistral",    /^[A-Za-z0-9]{32}$/]
 ];
 
 function candidatesFor(key) {
@@ -653,9 +753,14 @@ function probeProvider(id, key) {
   return fetch(modelsUrl(key, id), { headers: authHeaders(key, id) })
     .then(function (res) { return res.ok ? res.json() : null; })
     .then(function (body) {
-      if (!body || !Array.isArray(body.data)) return 0;
-      return body.data.filter(function (m) {
-        var mid = (m && (m.id || (m.name || "").replace(/^models\//, ""))) || "";
+      if (!body) return 0;
+      var arr = Array.isArray(body) ? body
+              : Array.isArray(body.data) ? body.data
+              : Array.isArray(body.models) ? body.models
+              : [];
+      return arr.filter(function (m) {
+        var mid = (m && (m.id || m.name || m.model || "")) || "";
+        mid = String(mid).replace(/^models\//, "");
         return mid && !NON_CHAT.test(mid);
       }).length;
     })
@@ -664,65 +769,87 @@ function probeProvider(id, key) {
 
 el("quickconnect").addEventListener("click", autoConnect);
 
-/* ================= ساخت سایت ================= */
+/* ============================================================
+   ساخت سایت
+   ============================================================ */
 
 var STYLES = ["مینیمال و تمیز", "شیشه‌ای (گلس‌مورفیسم)", "نئون روی زمینه تیره", "رنگارنگ و پرانرژی", "کلاسیک و رسمی"];
 var currentStyle = STYLES[0];
 
 var SYSTEM_PROMPT = [
   "You are EHSAAN STUDIO's senior front-end engineer. You build complete, production-quality static websites and edit existing ones.",
-  "You answer with one JSON document and nothing else.",
+  "You answer with one JSON document and nothing else. No markdown, no explanations, ONLY the JSON object.",
   'Shape: {"title": "<short site title>", "files": [{"path": "index.html", "content": "..."}, {"path": "style.css", "content": "..."}, {"path": "script.js", "content": "..."}]}',
   "Rules:",
   "- Write every visible text in the user's language; Persian requests get Persian text with dir=\"rtl\" lang=\"fa\" on <html>.",
   "- index.html is a complete standalone document (doctype, meta viewport) linking style.css and script.js by relative path; never inline them.",
   "- style.css and script.js must always exist and be non-empty.",
   "- Modern, polished, fully responsive design (perfect on phones): coherent palette, generous spacing, hover/focus states, smooth transitions, tasteful entrance animation.",
+  "- Accessibility: use semantic HTML (header/main/nav/section/footer), alt on images, aria-label on icon buttons, visible focus styles, sufficient contrast.",
+  "- SEO: <title>, <meta name=\"description\">, Open Graph tags (og:title, og:description).",
   "- No external assets at all: no CDN, no network fonts or images. Use system fonts, CSS gradients, inline SVG, and emoji. Placeholder photos may be built with CSS gradients or inline SVG only.",
-  "- script.js must contain real working interactivity (menus, filtering, cart, form validation, tabs): no alert() placeholders, no dead buttons. Every button and link must do something.",
+  "- script.js must contain real working interactivity (menus, filtering, cart, form validation, tabs): no alert() placeholders, no dead buttons. Every button and link must do something. Handle errors gracefully.",
   "- Realistic Persian content everywhere: no lorem ipsum, no TODOs.",
   "- When asked to EDIT an existing site, return the complete updated files in the same shape, preserving everything not asked to change.",
-  "Return only the JSON document."
+  "Return only the JSON document. Do not wrap it in markdown code fences."
 ].join("\n");
 
-function setError(boxId, msg) {
+/* مدیریت خطا/وضعیت هر بخش در باکس جداگانه */
+function setStatus(boxId, kind, text) {
   var box = el(boxId);
+  if (!box) return;
   box.innerHTML = "";
-  if (!msg) return;
+  if (!text) return;
   var div = document.createElement("div");
-  div.className = "alert";
-  div.textContent = msg;
+  div.className = kind; // "note" | "alert" | "ok"
+  div.textContent = text;
   box.appendChild(div);
 }
-
-
-function delay(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
+function setError(boxId, msg) { setStatus(boxId, "alert", msg); }
+function noteIn(boxId, text) { setStatus(boxId, "note", text); }
 
 function waitSecsOf(message) {
   var m = String(message || "").match(/after\s*(\d+)\s*s/i);
   return (m ? parseInt(m[1], 10) : 0) || 45;
 }
-
 function isRateLimit(err) {
   var status = err && err.status, message = (err && err.message) || "";
   return status === 402 || status === 429 || /limit|rate|retry after|too many/i.test(message);
 }
+function isNetworkErr(err) {
+  var message = (err && err.message) || "";
+  return !err.status && /failed to fetch|networkerror|load failed|timed? ?out|internet|network/i.test(message);
+}
 
-function countdownIn(boxId, secs) {
+/* شمارش معکوس با امکان cancel */
+function countdownIn(boxId, secs, signal) {
   var left = secs;
-  var paint = function () { noteIn(boxId, "⏳ محدودیت سرویس رایگان (هر ۴۵ ثانیه یک پاسخ) — " + fa(left) + " ثانیه صبر می‌کنیم و خودکار ادامه می‌دهیم…"); };
+  var paint = function () {
+    noteIn(boxId, "⏳ محدودیت سرویس رایگان — " + fa(left) + " ثانیه صبر می‌کنیم و خودکار ادامه می‌دهیم…");
+  };
   paint();
-  var iv = setInterval(function () { left -= 1; if (left > 0) paint(); else clearInterval(iv); }, 1000);
+  var iv = setInterval(function () {
+    if (signal && signal.aborted) { clearInterval(iv); return; }
+    left -= 1;
+    if (left > 0) paint(); else clearInterval(iv);
+  }, 1000);
+  if (signal) signal.addEventListener("abort", function () { clearInterval(iv); }, { once: true });
   return iv;
 }
 
 function stripFence(text) {
-  var t = text.trim();
+  var t = String(text || "").trim();
   if (t.indexOf("```") === 0) t = t.replace(/^```[a-zA-Z0-9]*\n/, "").replace(/\n```\s*$/, "");
+  // اگه JSON داخل متن بود، استخراج کن
+  if (t[0] !== "{") {
+    var start = t.indexOf("{");
+    var end = t.lastIndexOf("}");
+    if (start >= 0 && end > start) t = t.slice(start, end + 1);
+  }
   return t;
 }
 
-var MAX_FILE_BYTES = 300000, MAX_TOTAL_BYTES = 600000;
+var MAX_FILE_BYTES = 300000, MAX_TOTAL_BYTES = 600000, MAX_EDIT_PROMPT = 120000;
 
 function validateSite(payload) {
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) throw new Error("پاسخ مدل یک شیء JSON نبود.");
@@ -744,8 +871,10 @@ function validateSite(payload) {
   var html = kept["index.html"];
   if (html === undefined) throw new Error("مدل فایل index.html را برنگرداند.");
   if (!/<html[\s>]/i.test(html)) throw new Error("index.html یک سند کامل نبود.");
-  if (/(?:src|href)\s*=\s*["']\s*(?:https?:)?\/\//i.test(html)) {
-    throw new Error("خروجی به منابع بیرونی ارجاع می‌داد؛ پذیرفته نشد.");
+  // فقط منابع بیرونی (script/link/img) رو رد کن — نه لینک‌های <a href>
+  var externalAsset = /<(?:script|link|img|iframe|video|audio)\b[^>]*(?:src|href)\s*=\s*["']\s*(?:https?:)?\/\//i;
+  if (externalAsset.test(html)) {
+    throw new Error("خروجی به منابع بیرونی (اسکریپت/استایل/تصویر) ارجاع می‌داد؛ پذیرفته نشد.");
   }
   if (total > MAX_TOTAL_BYTES) throw new Error("حجم کل سایت از حد مجاز بیشتر است.");
   var out = [];
@@ -753,83 +882,121 @@ function validateSite(payload) {
   return { title: title.trim(), files: out };
 }
 
+/* اجرای تولید با retry، cancel، و مدیریت خطای کامل */
 function runGeneration(userPrompt, boxId, onDone) {
   var key = el("apikey").value.trim();
-  if (!key && providerId !== "custom" && providerId !== "pollinations") { setError(boxId, "اول در صفحه «🤖 AI» دکمه «🔌 وصل شو» را بزن."); return; }
-  if (!selectedModel) { setError(boxId, "اول «🔌 وصل شو» را بزن تا مدل خودکار انتخاب شود."); return; }
+  var p = PROVIDERS[providerId];
+  if (!key && !p.noKey && providerId !== "custom" && providerId !== "pollinations") {
+    setError(boxId, "اول در صفحه «🤖 AI» دکمه «🔌 وصل شو» را بزن."); return Promise.resolve();
+  }
+  if (!selectedModel) {
+    setError(boxId, "اول «🔌 وصل شو» را بزن تا مدل خودکار انتخاب شود."); return Promise.resolve();
+  }
   saveState();
-  setError(boxId, null);
+
+  /* لغو درخواست قبلی */
+  if (activeController) { try { activeController.abort(); } catch (e) {} }
+  activeController = new AbortController();
+  var signal = activeController.signal;
+
   var start = availableModels.indexOf(selectedModel);
   var lastError = "";
   var waits = 0;
+  var netRetries = 0;
+  var maxNetRetries = 2;
+
   var attempt = function (index, jsonMode) {
+    if (signal.aborted) return Promise.reject({ aborted: true });
     if (index >= availableModels.length) {
       return Promise.reject(new Error("هیچ مدلی جواب نداد. آخرین خطا: " + (lastError || "نامشخص")));
     }
     var model = availableModels[index];
     noteIn(boxId, "در حال اجرا با مدل " + model + "…");
-    return chatRequest(key, model, SYSTEM_PROMPT, userPrompt, jsonMode).then(function (raw) {
-      return validateSite(JSON.parse(stripFence(raw)));
-    }).catch(function (err) {
-      if (err && err.fatal) return Promise.reject(err);
-      if (err instanceof Error) {
-        if (/failed to fetch|networkerror|load failed|timed? ?out|internet/i.test(err.message || "")) {
-          var net = new Error("اتصال به سرویس برقرار نشد — اینترنت یا فیلترینگ. (" + err.message + ")");
-          net.fatal = true;
-          return Promise.reject(net);
-        }
-        lastError = err.message;
-        if (index + 1 < availableModels.length) return attempt(index + 1, jsonMode);
-        return Promise.reject(new Error("هیچ مدلی خروجی قابل قبول نداد. آخرین خطا: " + err.message));
+    return chatRequest(key, model, SYSTEM_PROMPT, userPrompt, jsonMode, signal).then(function (raw) {
+      var parsed;
+      try {
+        parsed = JSON.parse(stripFence(raw));
+      } catch (e) {
+        throw new Error("JSON نامعتبر از مدل: " + e.message);
       }
+      return validateSite(parsed);
+    }).catch(function (err) {
+      if (err && err.aborted) return Promise.reject(err);
+      if (err && err.name === "AbortError") return Promise.reject({ aborted: true });
+
+      // خطای شبکه / فیلترینگ
+      if (isNetworkErr(err)) {
+        if (netRetries < maxNetRetries) {
+          netRetries += 1;
+          noteIn(boxId, "🌐 مشکل شبکه — تلاش مجدد (" + fa(netRetries) + "/" + fa(maxNetRetries) + ")…");
+          return delay(2000 * netRetries, signal).then(function () { return attempt(index, jsonMode); });
+        }
+        var net = new Error("اتصال به سرویس برقرار نشد — اینترنت یا فیلترینگ. (" + err.message + ")");
+        net.fatal = true;
+        return Promise.reject(net);
+      }
+
+      // خطای کلید
       var status = err && err.status, message = (err && err.message) || "";
       if (status === 401 || (status === 403 && /api key|invalid|unauthorized/i.test(message))) {
         var fatal = new Error("کلید API نامعتبر است. (" + (message || "unauthorized") + ")");
         fatal.fatal = true;
         return Promise.reject(fatal);
       }
+
+      // rate limit
       if (isRateLimit(err) && waits < 3) {
         waits += 1;
         var secs = Math.min(waitSecsOf(message) + 3, 120);
-        countdownIn(boxId, secs);
-        return delay(secs * 1000).then(function () { return attempt(index, jsonMode); });
+        countdownIn(boxId, secs, signal);
+        return delay(secs * 1000, signal).then(function () { return attempt(index, jsonMode); });
       }
       if (isRateLimit(err)) {
         var slow = new Error("سقف سرویس رایگان پر شد — ۱ دقیقه صبر کن و دوباره بزن.");
         slow.fatal = true;
         return Promise.reject(slow);
       }
-      if (!status && /fetch|network/i.test(message)) {
-        var net2 = new Error("اتصال به سرویس برقرار نشد — اینترنت یا فیلترینگ. (" + message + ")");
-        net2.fatal = true;
-        return Promise.reject(net2);
+
+      // خطای JSON mode — بدون json دوباره امتحان کن
+      if ((status === 422 || status === 400) && jsonMode) {
+        return attempt(index, false);
       }
-      if (status === 422 && jsonMode) return attempt(index, false);
-      lastError = message || ("HTTP " + status);
+
+      // خطای مدل (شامل JSON نامعتبر) — به مدل بعدی برو
+      lastError = message || (err && err.message) || ("HTTP " + status);
       if (index + 1 < availableModels.length) return attempt(index + 1, jsonMode);
-      return Promise.reject(new Error("هیچ مدلی جواب نداد. آخرین خطای سرویس (کد " + (status || "?") + "): " + (message || "بدون توضیح")));
+      return Promise.reject(new Error("هیچ مدلی خروجی قابل قبول نداد. آخرین خطا: " + lastError));
     });
   };
+
   return attempt(start >= 0 ? start : 0, true).then(function (site) {
     noteIn(boxId, "");
     onDone(site);
     return site;
   }).catch(function (err) {
+    if (err && err.aborted) {
+      noteIn(boxId, "لغو شد.");
+      return;
+    }
+    logErr("runGeneration", err);
     noteIn(boxId, "");
     setError(boxId, (err && err.message) || "خطای ناشناخته");
   });
 }
 
-/* پیام وضعیت/خطای هر بخش در باکس خودش */
-function noteIn(boxId, text) {
-  var box = el(boxId);
-  box.innerHTML = "";
-  if (!text) return;
-  var div = document.createElement("div");
-  div.className = "note";
-  div.textContent = text;
-  box.appendChild(div);
+/* دکمه‌های لغو */
+function bindCancel(btnId, msgBoxId) {
+  el(btnId).addEventListener("click", function () {
+    if (activeController) {
+      try { activeController.abort(); } catch (e) {}
+      activeController = null;
+    }
+    noteIn(msgBoxId, "لغو شد.");
+    el(btnId).style.display = "none";
+  });
 }
+bindCancel("cancelbuild", "buildmsg");
+bindCancel("canceledit", "editmsg");
 
 STYLES.forEach(function (name, index) {
   var chip = document.createElement("button");
@@ -848,15 +1015,18 @@ el("go").addEventListener("click", function () {
   var prompt = el("prompt").value.trim();
   if (prompt.length < 10) { setError("buildmsg", "توضیح خیلی کوتاه است؛ کمی دقیق‌تر بنویسید."); return; }
   var user = "Build the static site this request describes:\n\n" + prompt + "\n\nVisual style to follow: " + currentStyle;
-  noteIn("buildmsg", "");
+  el("cancelbuild").style.display = "inline-flex";
   runGeneration(user, "buildmsg", function (site) {
+    el("cancelbuild").style.display = "none";
     versions = [{ at: Date.now(), site: site }];
     current = site;
     openProject(site);
-  });
+  }).then(function () { el("cancelbuild").style.display = "none"; });
 });
 
-/* ================= نمایش، ویرایشگر، نسخه‌ها ================= */
+/* ============================================================
+   نمایش، ویرایشگر، نسخه‌ها
+   ============================================================ */
 
 function composePreview(site) {
   var file = function (path) {
@@ -894,7 +1064,7 @@ function openProject(site) {
   refreshZip();
   refreshUndo();
   showPage("resultsec");
-  try { history.replaceState(null, "", "#resultsec"); } catch (e) { /* بی‌اهمیت */ }
+  try { history.replaceState(null, "", "#resultsec"); } catch (e) {}
 }
 
 function renderTabs() {
@@ -919,7 +1089,7 @@ function renderView() {
   if (currentTab === "preview") {
     var frame = document.createElement("iframe");
     frame.title = "پیش‌نمایش " + current.title;
-    frame.setAttribute("sandbox", "allow-scripts allow-forms allow-popups");
+    frame.setAttribute("sandbox", "allow-scripts allow-forms allow-popups allow-same-origin");
     frame.srcdoc = composePreview(current);
     view.appendChild(frame);
   } else {
@@ -931,11 +1101,14 @@ function renderView() {
   }
 }
 
+var zipUrl = null;
 function refreshZip() {
   var zip = el("zip");
   zip.style.display = "inline-block";
+  if (zipUrl) { try { URL.revokeObjectURL(zipUrl); } catch (e) {} }
   var blob = new Blob([makeZip(current.files)], { type: "application/zip" });
-  zip.href = URL.createObjectURL(blob);
+  zipUrl = URL.createObjectURL(blob);
+  zip.href = zipUrl;
   zip.download = (current.title.slice(0, 40) || "site") + ".zip";
 }
 
@@ -970,23 +1143,34 @@ el("chatsend").addEventListener("click", function () {
   if (!instruction) return;
   if (!current) { addChat("bot", "اول یک سایت بسازید یا از پروژه‌ها باز کنید.", false); return; }
   var key = el("apikey").value.trim();
-  if (!key && providerId !== "custom" && providerId !== "pollinations") { addChat("bot", "اول در صفحه «🤖 AI» دکمه «🔌 وصل شو» را بزن.", false); return; }
+  var p = PROVIDERS[providerId];
+  if (!key && !p.noKey && providerId !== "custom" && providerId !== "pollinations") {
+    addChat("bot", "اول در صفحه «🤖 AI» دکمه «🔌 وصل شو» را بزن.", false); return;
+  }
   addChat("user", instruction, false);
   el("chattext").value = "";
+
+  /* محدودیت حجم prompt برای ویرایش */
+  var currentJson = JSON.stringify({ title: current.title, files: current.files });
+  if (currentJson.length > MAX_EDIT_PROMPT) {
+    addChat("bot", "سایت فعلی خیلی بزرگ است (" + fa(currentJson.length) + " نویسه) — مدل‌های رایگان ممکن است نتوانند کل آن را ببینند. لطفاً تغییر را دقیق‌تر بنویسید یا از تنظیمات مدل بزرگ‌تری انتخاب کنید.", false);
+  }
   var editing = "EDIT this existing site. Apply ONLY this instruction, keep everything else unchanged:\n\n" + instruction +
-    "\n\nCurrent files (JSON):\n" + JSON.stringify({ title: current.title, files: current.files });
-  noteIn("buildmsg", "");
-  runGeneration(editing, "buildmsg", function (site) {
+    "\n\nCurrent files (JSON):\n" + currentJson;
+
+  el("canceledit").style.display = "inline-flex";
+  runGeneration(editing, "editmsg", function (site) {
+    el("canceledit").style.display = "none";
     versions.push({ at: Date.now(), site: site });
     current = site;
     addChat("bot", "✅ تغییر اعمال شد: " + instruction, true);
     renderTabs(); renderView(); runTests(site); refreshZip(); refreshUndo();
     saveCurrentProject();
-  });
+  }).then(function () { el("canceledit").style.display = "none"; });
 });
 el("chattext").addEventListener("keydown", function (e) { if (e.key === "Enter") el("chatsend").click(); });
 
-/* ---- تست خودکار واقعی ---- */
+/* ---- تست خودکار ---- */
 
 function runTests(site) {
   var report = el("testreport");
@@ -997,16 +1181,19 @@ function runTests(site) {
   catch (e) { results.push(["fail", "اسکریپت خطای نگارشی دارد: " + e.message]); }
   results.push(/<html[^>]*lang=/i.test(html) ? ["ok", "زبان سند مشخص است (lang)"] : ["fail", "زبان سند (lang) مشخص نشده"]);
   results.push(/<meta[^>]*viewport/i.test(html) ? ["ok", "نسخه موبایل (viewport) تنظیم است"] : ["fail", "متای viewport برای موبایل ندارد"]);
+  results.push(/<meta[^>]*name\s*=\s*["']description/i.test(html) ? ["ok", "متای description برای SEO هست"] : ["fail", "متای description (SEO) ندارد"]);
   var links = html.match(/<a\b[^>]*>/gi) || [];
   var badLinks = links.filter(function (tag) { return !/href\s*=/i.test(tag); }).length;
   results.push(badLinks === 0 ? ["ok", "همه " + fa(links.length) + " لینک مقصد دارند"] : ["fail", fa(badLinks) + " لینک بدون مقصد"]);
   var buttons = html.match(/<button\b[^>]*>([\s\S]*?)<\/button>/gi) || [];
-  var emptyButtons = buttons.filter(function (b) { return !b.replace(/<[^>]*>/g, "").trim(); }).length;
-  results.push(emptyButtons === 0 ? ["ok", "همه " + fa(buttons.length) + " دکمه متن دارند"] : ["fail", fa(emptyButtons) + " دکمه خالی است"]);
+  var emptyButtons = buttons.filter(function (b) { return !b.replace(/<[^>]*>/g, "").trim() && !/aria-label=/i.test(b); }).length;
+  results.push(emptyButtons === 0 ? ["ok", "همه " + fa(buttons.length) + " دکمه متن یا aria-label دارند"] : ["fail", fa(emptyButtons) + " دکمه خالی است"]);
   var forms = (html.match(/<form\b/gi) || []).length;
   results.push(["ok", fa(forms) + " فرم پیدا شد؛ اعتبارسنجی فرم‌ها در script.js بررسی کنید"]);
-  results.push(!/(?:src|href)\s*=\s*["']\s*(?:https?:)?\/\//i.test(html) ? ["ok", "هیچ منبع بیرونی‌ای صدا زده نمی‌شود (کاملاً آفلاین)"] : ["fail", "منبع بیرونی در HTML هست"]);
+  var externalAsset = /<(?:script|link|img|iframe)\b[^>]*(?:src|href)\s*=\s*["']\s*(?:https?:)?\/\//i;
+  results.push(!externalAsset.test(html) ? ["ok", "هیچ منبع بیرونی‌ای صدا زده نمی‌شود (کاملاً آفلاین)"] : ["fail", "منبع بیرونی در HTML هست"]);
   results.push(css && css.length > 50 ? ["ok", "استایل‌ها کامل‌اند (" + fa(css.length) + " نویسه)"] : ["fail", "استایل‌ها ناقص‌اند"]);
+  results.push(/@media\s*\(/i.test(css) ? ["ok", "ریسپانسیو (media query) دارد"] : ["fail", "ریسپانسیو ندارد (media query نیست)"]);
   var passed = results.filter(function (r) { return r[0] === "ok"; }).length;
   var box = document.createElement("div");
   box.className = "note";
@@ -1023,7 +1210,9 @@ function runTests(site) {
   report.appendChild(box);
 }
 
-/* ================= متن به تصویر (رایگان) ================= */
+/* ============================================================
+   متن به تصویر (رایگان)
+   ============================================================ */
 
 el("imggo").addEventListener("click", function () {
   var text = el("imgprompt").value.trim();
@@ -1042,7 +1231,9 @@ el("imggo").addEventListener("click", function () {
   box.appendChild(img);
 });
 
-/* ================= مدیریت پروژه‌ها و نسخه‌ها ================= */
+/* ============================================================
+   مدیریت پروژه‌ها
+   ============================================================ */
 
 var HIST_STORE = "es.projects";
 
@@ -1050,12 +1241,15 @@ function loadHistory() {
   try { return JSON.parse(localStorage.getItem(HIST_STORE) || "[]"); } catch (e) { return []; }
 }
 function saveHistory(list) {
-  try { localStorage.setItem(HIST_STORE, JSON.stringify(list.slice(0, 15))); } catch (e) { /* سهمیه پر */ }
+  try { localStorage.setItem(HIST_STORE, JSON.stringify(list.slice(0, 15))); }
+  catch (e) { logErr("saveHistory", e); toast("حافظه مرورگر پر شده — پروژه‌های قدیمی حذف کنید", "err"); }
 }
 function saveCurrentProject() {
   if (!current) return;
   var list = loadHistory();
-  list.unshift({ title: current.title, prompt: el("prompt").value.trim(), at: Date.now(), site: current });
+  var idx = list.findIndex(function (e) { return e.title === current.title; });
+  var entry = { title: current.title, prompt: el("prompt").value.trim(), at: Date.now(), site: current };
+  if (idx >= 0) list[idx] = entry; else list.unshift(entry);
   saveHistory(list);
   renderHistory();
 }
@@ -1064,7 +1258,7 @@ function renderHistory() {
   el("nohist").style.display = list.length ? "none" : "block";
   var box = el("history");
   box.innerHTML = "";
-  list.forEach(function (entry) {
+  list.forEach(function (entry, index) {
     var card = document.createElement("button");
     card.className = "hcard";
     card.type = "button";
@@ -1073,6 +1267,19 @@ function renderHistory() {
     var d = document.createElement("div"); d.className = "d";
     d.textContent = new Date(entry.at).toLocaleDateString("fa-IR") + " · " + fa(entry.site.files.length) + " فایل";
     card.appendChild(d);
+    var del = document.createElement("span");
+    del.className = "del";
+    del.textContent = "✖";
+    del.title = "حذف پروژه";
+    del.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var list2 = loadHistory();
+      list2.splice(index, 1);
+      saveHistory(list2);
+      renderHistory();
+      toast("پروژه حذف شد");
+    });
+    card.appendChild(del);
     card.addEventListener("click", function () {
       versions = [{ at: Date.now(), site: entry.site }];
       openProject(entry.site);
@@ -1081,7 +1288,9 @@ function renderHistory() {
   });
 }
 
-/* ================= ZIP ================= */
+/* ============================================================
+   ZIP
+   ============================================================ */
 
 var CRC_TABLE = (function () {
   var table = new Uint32Array(256);
@@ -1102,7 +1311,8 @@ function makeZip(files) {
   var parts = [], central = [], offset = 0;
   var now = new Date();
   var dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
-  var dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  var year = Math.max(1980, now.getFullYear());
+  var dosDate = ((year - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
   files.forEach(function (file) {
     var nameBytes = encoder.encode(file.path);
     var data = encoder.encode(file.content);
@@ -1133,7 +1343,9 @@ function makeZip(files) {
   return out;
 }
 
-/* ================= چت با هوش مصنوعی ================= */
+/* ============================================================
+   چت با هوش مصنوعی
+   ============================================================ */
 
 var CHAT_SYSTEM = "You are EHSAAN STUDIO's friendly assistant. Reply in the user's language; Persian users get Persian replies. Be concise, warm and helpful. Use short paragraphs or bullet lists.";
 var AI_HISTORY = [];
@@ -1147,25 +1359,35 @@ function addAiChat(who, text, ok) {
   box.scrollTop = box.scrollHeight;
 }
 
+var aiBusy = false;
 function aiSend() {
+  if (aiBusy) { toast("در حال پاسخ‌گویی — کمی صبر کن"); return; }
   var text = el("aichattext").value.trim();
   if (!text) return;
   var key = el("apikey").value.trim();
-  if (!key && providerId !== "custom" && providerId !== "pollinations") { addAiChat("bot", "اول در صفحه «🤖 AI» دکمه «🔌 وصل شو» را بزن.", false); return; }
+  var p = PROVIDERS[providerId];
+  if (!key && !p.noKey && providerId !== "custom" && providerId !== "pollinations") {
+    addAiChat("bot", "اول در صفحه «🤖 AI» دکمه «🔌 وصل شو» را بزن.", false); return;
+  }
   if (!selectedModel) { addAiChat("bot", "اول «🔌 وصل شو» را بزن تا مدل انتخاب شود.", false); return; }
+
   addAiChat("user", text, false);
   el("aichattext").value = "";
+  aiBusy = true;
+
   var wait = document.createElement("div");
   wait.className = "msg bot";
   wait.textContent = "در حال نوشتن…";
   el("aichat").appendChild(wait);
   el("aichat").scrollTop = el("aichat").scrollHeight;
+
   var transcript = AI_HISTORY.map(function (m) { return (m.role === "user" ? "User" : "Assistant") + ": " + m.content; }).join("\n");
   var prompt = (transcript ? "Conversation so far:\n" + transcript + "\n\n" : "") + "User: " + text;
   var sendOnce = function () {
-    return chatRequest(key, selectedModel, CHAT_SYSTEM, prompt, false);
+    return chatRequest(key, selectedModel, CHAT_SYSTEM, prompt, false, null);
   };
   sendOnce().then(function (reply) {
+    aiBusy = false;
     wait.remove();
     var clean = (reply || "").trim();
     addAiChat("bot", clean || "پاسخ خالی بود؛ دوباره بفرست.", !!clean);
@@ -1179,9 +1401,14 @@ function aiSend() {
     if (isRateLimit(err)) {
       var left = Math.min(waitSecsOf(message) + 2, 120);
       wait.textContent = "⏳ محدودیت سرویس رایگان — " + fa(left) + " ثانیه صبر…";
-      var iv = setInterval(function () { left -= 1; if (left > 0) wait.textContent = "⏳ محدودیت سرویس رایگان — " + fa(left) + " ثانیه صبر…"; else clearInterval(iv); }, 1000);
-      delay(left * 1000).then(function () { return sendOnce(); }).then(function (reply) {
+      var iv = setInterval(function () {
+        left -= 1;
+        if (left > 0) wait.textContent = "⏳ محدودیت سرویس رایگان — " + fa(left) + " ثانیه صبر…";
+        else clearInterval(iv);
+      }, 1000);
+      delay(left * 1000, null).then(function () { return sendOnce(); }).then(function (reply) {
         clearInterval(iv);
+        aiBusy = false;
         wait.remove();
         var clean = (reply || "").trim();
         addAiChat("bot", clean || "پاسخ خالی بود؛ دوباره بفرست.", !!clean);
@@ -1192,11 +1419,13 @@ function aiSend() {
         }
       }).catch(function (err2) {
         clearInterval(iv);
+        aiBusy = false;
         wait.remove();
         addAiChat("bot", "خطا (" + ((err2 && err2.status) || "?") + "): " + ((err2 && err2.message) || "نامشخص"), false);
       });
       return;
     }
+    aiBusy = false;
     wait.remove();
     addAiChat("bot", "خطا (" + ((err && err.status) || "?") + "): " + message, false);
   });
@@ -1205,13 +1434,18 @@ function aiSend() {
 el("aichatsend").addEventListener("click", aiSend);
 el("aichattext").addEventListener("keydown", function (e) { if (e.key === "Enter") aiSend(); });
 
-/* ================= روتر صفحه‌ها ================= */
+/* ============================================================
+   روتر صفحه‌ها
+   ============================================================ */
 
 var PAGES = ["home", "engine", "build", "chatpage", "resultsec", "imagetool", "projects", "publish", "about"];
 
 function showPage(id) {
   if (PAGES.indexOf(id) < 0) id = "home";
-  if (id === "resultsec" && !current) id = "build";
+  if (id === "resultsec" && !current) {
+    id = "build";
+    try { history.replaceState(null, "", "#build"); } catch (e) {}
+  }
   PAGES.forEach(function (p) {
     var s = el(p);
     if (s) s.classList.toggle("active", p === id);
@@ -1228,13 +1462,21 @@ function routeFromHash() {
 
 window.addEventListener("hashchange", routeFromHash);
 
-/* ================= شروع ================= */
+/* ============================================================
+   شروع
+   ============================================================ */
 
 renderModelMenu();
 restoreState();
 renderHistory();
 addAiChat("bot", "سلام احسان! 👋 هر سؤالی داری بپرس — همین‌جا جواب می‌دهم.", false);
 routeFromHash();
+
+/* cleanup */
+window.addEventListener("beforeunload", function () {
+  if (zipUrl) { try { URL.revokeObjectURL(zipUrl); } catch (e) {} }
+  if (activeController) { try { activeController.abort(); } catch (e) {} }
+});
 </script>
 </body>
 </html>
