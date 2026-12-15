@@ -380,10 +380,13 @@ function chatRequest(key, model, system, user, jsonMode) {
     return fetch("https://text.pollinations.ai/openai", {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pollBody)
     }).then(function (res) {
-      return res.json().catch(function () { return {}; }).then(function (data) {
-        if (!res.ok) throw { status: res.status, message: (data && data.error && (data.error.message || String(data.error))) || "" };
+      return res.text().then(function (t) {
+        var data = null;
+        try { data = JSON.parse(t); } catch (e) { /* پاسخ متنی */ }
+        if (!res.ok) throw { status: res.status, message: (data && data.error && (data.error.message || String(data.error))) || String(t || "").slice(0, 200) };
         var text = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-        if (typeof text !== "string" || !text.trim()) throw { status: 502, message: "پاسخ خالی از مدل" };
+        if (typeof text !== "string" || !text.trim()) text = t;
+        if (!text || !String(text).trim()) throw { status: 502, message: "پاسخ خالی از مدل" };
         return text;
       });
     });
@@ -504,6 +507,12 @@ function saveState() {
   } catch (e) { /* حالت خصوصی مرورگر */ }
 }
 
+function pickModel() {
+  selectedModel = el("model").value || availableModels[0] || null;
+  if (selectedModel) el("model").value = selectedModel;
+  saveState();
+}
+
 function restoreState() {
   try {
     providerId = localStorage.getItem("es.provider") || "pollinations";
@@ -512,9 +521,21 @@ function restoreState() {
     var key = localStorage.getItem("es.key." + providerId) || "";
     el("apikey").value = key;
     if (providerId === "custom") el("baseurl").value = localStorage.getItem("es.baseurl") || "";
-    selectedModel = localStorage.getItem("es.model." + providerId) || null;
     el("customwrap").style.display = providerId === "custom" ? "block" : "none";
-    if (key || providerId === "custom") loadModels(key);
+    selectedModel = null;
+    if (providerId === "pollinations" || !key) {
+      loadModels(key).then(function () { pickModel(); });
+    } else if (key || providerId === "custom") {
+      loadModels(key).then(function (ok) {
+        if (!ok && providerId !== "pollinations") {
+          engineStatus("note", "سرویس قبلی جواب نداد — موتور رایگان بدون کلید فعال شد.");
+          setProvider("pollinations");
+          el("apikey").value = "";
+          return loadModels("").then(function () { pickModel(); });
+        }
+        pickModel();
+      });
+    }
   } catch (e) { /* بی‌اهمیت */ }
 }
 
@@ -702,7 +723,7 @@ function validateSite(payload) {
   var html = kept["index.html"];
   if (html === undefined) throw new Error("مدل فایل index.html را برنگرداند.");
   if (!/<html[\s>]/i.test(html)) throw new Error("index.html یک سند کامل نبود.");
-  if (/<script\b[^>]*\bsrc\s*=/i.test(html) || /(?:src|href)\s*=\s*["']\s*(?:https?:)?\/\//i.test(html)) {
+  if (/(?:src|href)\s*=\s*["']\s*(?:https?:)?\/\//i.test(html)) {
     throw new Error("خروجی به منابع بیرونی ارجاع می‌داد؛ پذیرفته نشد.");
   }
   if (total > MAX_TOTAL_BYTES) throw new Error("حجم کل سایت از حد مجاز بیشتر است.");
@@ -721,33 +742,48 @@ function runGeneration(userPrompt, boxId, onDone) {
   var lastError = "";
   var attempt = function (index, jsonMode) {
     if (index >= availableModels.length) {
-      throw new Error("هیچ مدلی پذیرفته نشد. آخرین خطای سرور: " + (lastError || "نامشخص"));
+      return Promise.reject(new Error("هیچ مدلی جواب نداد. آخرین خطا: " + (lastError || "نامشخص")));
     }
     var model = availableModels[index];
     noteIn(boxId, "در حال اجرا با مدل " + model + "…");
-    return chatRequest(key, model, SYSTEM_PROMPT, userPrompt, jsonMode).catch(function (err) {
+    return chatRequest(key, model, SYSTEM_PROMPT, userPrompt, jsonMode).then(function (raw) {
+      return validateSite(JSON.parse(stripFence(raw)));
+    }).catch(function (err) {
+      if (err && err.fatal) return Promise.reject(err);
+      if (err instanceof Error) {
+        if (/failed to fetch|networkerror|load failed|timed? ?out|internet/i.test(err.message || "")) {
+          var net = new Error("اتصال به سرویس برقرار نشد — اینترنت یا فیلترینگ. (" + err.message + ")");
+          net.fatal = true;
+          return Promise.reject(net);
+        }
+        lastError = err.message;
+        if (index + 1 < availableModels.length) return attempt(index + 1, jsonMode);
+        return Promise.reject(new Error("هیچ مدلی خروجی قابل قبول نداد. آخرین خطا: " + err.message));
+      }
       var status = err && err.status, message = (err && err.message) || "";
       if (status === 401 || (status === 403 && /api key|invalid|unauthorized/i.test(message))) {
-        throw new Error("کلید API نامعتبر است. (" + (message || "unauthorized") + ")");
+        var fatal = new Error("کلید API نامعتبر است. (" + (message || "unauthorized") + ")");
+        fatal.fatal = true;
+        return Promise.reject(fatal);
       }
-      if (index + 1 < availableModels.length) {
-        lastError = message || ("HTTP " + status);
-        return attempt(index + 1, jsonMode);
+      if (!status && /fetch|network/i.test(message)) {
+        var net2 = new Error("اتصال به سرویس برقرار نشد — اینترنت یا فیلترینگ. (" + message + ")");
+        net2.fatal = true;
+        return Promise.reject(net2);
       }
       if (status === 422 && jsonMode) return attempt(index, false);
-      throw new Error("هیچ مدلی جواب نداد. آخرین خطای سرویس (کد " + (status || "?") + "): " + (message || "بدون توضیح"));
-    }).then(function (raw) {
-      var site = validateSite(JSON.parse(stripFence(raw)));
-      noteIn(boxId, "");
-      onDone(site);
-      return site;
-    }).catch(function (err) {
-      noteIn(boxId, "");
-      throw err;
+      lastError = message || ("HTTP " + status);
+      if (index + 1 < availableModels.length) return attempt(index + 1, jsonMode);
+      return Promise.reject(new Error("هیچ مدلی جواب نداد. آخرین خطای سرویس (کد " + (status || "?") + "): " + (message || "بدون توضیح")));
     });
   };
-  return attempt(start >= 0 ? start : 0, true).catch(function (err) {
-    setError(boxId, err instanceof SyntaxError ? "پاسخ مدل JSON معتبر نبود؛ دوباره تلاش کنید." : (err.message || "خطای ناشناخته"));
+  return attempt(start >= 0 ? start : 0, true).then(function (site) {
+    noteIn(boxId, "");
+    onDone(site);
+    return site;
+  }).catch(function (err) {
+    noteIn(boxId, "");
+    setError(boxId, (err && err.message) || "خطای ناشناخته");
   });
 }
 
