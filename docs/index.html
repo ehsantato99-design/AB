@@ -203,6 +203,7 @@
         <button class="btn" id="go">🚀 ساخت سایت</button>
       </div>
       <div id="buildmsg"></div>
+      <p class="hint">سرویس رایگان هر ۴۵ ثانیه یک پاسخ می‌دهد؛ اگر پشت‌سرهم بزنی، خودش شمرده‌شمار می‌کند و ادامه می‌دهد.</p>
     </div>
   </section>
 
@@ -695,6 +696,26 @@ function setError(boxId, msg) {
 }
 
 
+function delay(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
+
+function waitSecsOf(message) {
+  var m = String(message || "").match(/after\s*(\d+)\s*s/i);
+  return (m ? parseInt(m[1], 10) : 0) || 45;
+}
+
+function isRateLimit(err) {
+  var status = err && err.status, message = (err && err.message) || "";
+  return status === 402 || status === 429 || /limit|rate|retry after|too many/i.test(message);
+}
+
+function countdownIn(boxId, secs) {
+  var left = secs;
+  var paint = function () { noteIn(boxId, "⏳ محدودیت سرویس رایگان (هر ۴۵ ثانیه یک پاسخ) — " + fa(left) + " ثانیه صبر می‌کنیم و خودکار ادامه می‌دهیم…"); };
+  paint();
+  var iv = setInterval(function () { left -= 1; if (left > 0) paint(); else clearInterval(iv); }, 1000);
+  return iv;
+}
+
 function stripFence(text) {
   var t = text.trim();
   if (t.indexOf("```") === 0) t = t.replace(/^```[a-zA-Z0-9]*\n/, "").replace(/\n```\s*$/, "");
@@ -740,6 +761,7 @@ function runGeneration(userPrompt, boxId, onDone) {
   setError(boxId, null);
   var start = availableModels.indexOf(selectedModel);
   var lastError = "";
+  var waits = 0;
   var attempt = function (index, jsonMode) {
     if (index >= availableModels.length) {
       return Promise.reject(new Error("هیچ مدلی جواب نداد. آخرین خطا: " + (lastError || "نامشخص")));
@@ -765,6 +787,17 @@ function runGeneration(userPrompt, boxId, onDone) {
         var fatal = new Error("کلید API نامعتبر است. (" + (message || "unauthorized") + ")");
         fatal.fatal = true;
         return Promise.reject(fatal);
+      }
+      if (isRateLimit(err) && waits < 3) {
+        waits += 1;
+        var secs = Math.min(waitSecsOf(message) + 3, 120);
+        countdownIn(boxId, secs);
+        return delay(secs * 1000).then(function () { return attempt(index, jsonMode); });
+      }
+      if (isRateLimit(err)) {
+        var slow = new Error("سقف سرویس رایگان پر شد — ۱ دقیقه صبر کن و دوباره بزن.");
+        slow.fatal = true;
+        return Promise.reject(slow);
       }
       if (!status && /fetch|network/i.test(message)) {
         var net2 = new Error("اتصال به سرویس برقرار نشد — اینترنت یا فیلترینگ. (" + message + ")");
@@ -1129,7 +1162,10 @@ function aiSend() {
   el("aichat").scrollTop = el("aichat").scrollHeight;
   var transcript = AI_HISTORY.map(function (m) { return (m.role === "user" ? "User" : "Assistant") + ": " + m.content; }).join("\n");
   var prompt = (transcript ? "Conversation so far:\n" + transcript + "\n\n" : "") + "User: " + text;
-  chatRequest(key, selectedModel, CHAT_SYSTEM, prompt, false).then(function (reply) {
+  var sendOnce = function () {
+    return chatRequest(key, selectedModel, CHAT_SYSTEM, prompt, false);
+  };
+  sendOnce().then(function (reply) {
     wait.remove();
     var clean = (reply || "").trim();
     addAiChat("bot", clean || "پاسخ خالی بود؛ دوباره بفرست.", !!clean);
@@ -1139,8 +1175,30 @@ function aiSend() {
       if (AI_HISTORY.length > 20) AI_HISTORY = AI_HISTORY.slice(-20);
     }
   }).catch(function (err) {
+    var message = (err && err.message) || "";
+    if (isRateLimit(err)) {
+      var left = Math.min(waitSecsOf(message) + 2, 120);
+      wait.textContent = "⏳ محدودیت سرویس رایگان — " + fa(left) + " ثانیه صبر…";
+      var iv = setInterval(function () { left -= 1; if (left > 0) wait.textContent = "⏳ محدودیت سرویس رایگان — " + fa(left) + " ثانیه صبر…"; else clearInterval(iv); }, 1000);
+      delay(left * 1000).then(function () { return sendOnce(); }).then(function (reply) {
+        clearInterval(iv);
+        wait.remove();
+        var clean = (reply || "").trim();
+        addAiChat("bot", clean || "پاسخ خالی بود؛ دوباره بفرست.", !!clean);
+        if (clean) {
+          AI_HISTORY.push({ role: "user", content: text });
+          AI_HISTORY.push({ role: "assistant", content: clean });
+          if (AI_HISTORY.length > 20) AI_HISTORY = AI_HISTORY.slice(-20);
+        }
+      }).catch(function (err2) {
+        clearInterval(iv);
+        wait.remove();
+        addAiChat("bot", "خطا (" + ((err2 && err2.status) || "?") + "): " + ((err2 && err2.message) || "نامشخص"), false);
+      });
+      return;
+    }
     wait.remove();
-    addAiChat("bot", "خطا (" + ((err && err.status) || "?") + "): " + ((err && err.message) || "نامشخص"), false);
+    addAiChat("bot", "خطا (" + ((err && err.status) || "?") + "): " + message, false);
   });
 }
 
